@@ -154,7 +154,6 @@
       <fieldset id="entry-groups-fieldset">
         <legend>Apply to</legend>
         <div id="entry-groups">
-          <label><input type="checkbox" value="five"> 5 pax</label>
           <label><input type="checkbox" value="regular"> 7 pax Regular</label>
           <label><input type="checkbox" value="senior"> 7 pax Senior</label>
         </div>
@@ -186,6 +185,7 @@
     const selectAllScopes = document.querySelector('#edit-scope-all');
     const scopeHelp = document.querySelector('#edit-scope-help');
     const checks = [...document.querySelectorAll('#entry-groups input')];
+    const editableGroups = new Set(checks.map(check => check.value));
     const item = document.querySelector('#entry-item');
     const details = document.querySelector('#entry-details');
     const quote = document.querySelector('#entry-quote');
@@ -199,7 +199,7 @@
     const trailList = document.querySelector('#trail-list');
     const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
     const money = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' });
-    const groupNames = new Map(checks.map(check => [check.value, check.parentElement.textContent.trim()]));
+    const groupNames = new Map();
     const fieldNames = ['Item', 'Details', 'Total / offer', 'Where to buy', 'Per person', 'Apply to'];
     const entries = new Map();
     let trail = null;
@@ -306,7 +306,8 @@
         ? 'Fields you change will be applied to the selected tabs.'
         : 'Select at least one tab to continue.';
       const record = editing?.record;
-      groupsFieldset.hidden = Boolean(record && (record.original || targets.length !== scopes.length));
+      const hasArchivedGroup = record?.groups.some(group => !editableGroups.has(group));
+      groupsFieldset.hidden = Boolean(record && (record.original || hasArchivedGroup || targets.length !== scopes.length));
       for (const check of checks) check.checked = record?.groups.includes(check.value) ?? false;
       item.required = !editing || Boolean(editing.values[0]);
       cost.disabled = Boolean(record?.sharedFare);
@@ -456,9 +457,12 @@
         const snapshot = new DOMParser().parseFromString(page, 'text/html');
         const tables = JSON.parse(snapshot.querySelector('#workbook-data').textContent);
         const projected = budgetEntries.project(tables, changes, { history: true });
+        for (const table of tables) groupNames.set(table.id, table.name);
         trail = projected.trail.reverse();
         for (const record of projected.directory.values()) {
-          const rows = budgetEntries.entryScopes(projected.directory, record);
+          const rows = budgetEntries.entryScopes(projected.directory, record)
+            .filter(row => editableGroups.has(row.group));
+          if (!rows.length) continue;
           const entryId = rows[0].id;
           if (entries.has(entryId)) continue;
           entries.set(entryId, rows);
