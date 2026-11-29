@@ -43,3 +43,13 @@ Expenses defaults to 7 pax Regular and offers 7 pax Senior as the only other gro
 Verify the public selector and both live expense totals on desktop and mobile, and verify itinerary navigation. Verify editor add and edit scopes, historical replay and an entry with an archived membership. Prepare one edit without posting it. Confirm the Pages deployment and compare its bytes to reviewed source. Reverting the dashboard change restores the group selector without changing shared expense records.
 
 Candidate checks confirmed Regular is the default and the only alternative is Senior. Both published totals remain ₱66,477.63 and ₱57,584.43. The desktop dashboard replayed the existing Food and Snow Mountain edits, which include 5 pax targets. The 375-pixel render verified the 11 itinerary days, budget filter subtotal and view state after returning from the itinerary. An editor fixture confirmed a 5 pax-only entry cannot be selected and an older three-group entry can still be edited for both active groups without changing its archived value.
+
+## Revised January 21 to February 1 itinerary
+
+Owner is the main session using ivyjoycedegracia-pixel. Integration base is 0c61fd84251729ee096f1888eeaacb5ce1a00846. Candidate is feature/revised-taiwan-trip-dates. Next checkpoint is browser verification and fresh GPT-6.1 Sol high review of the exact base and head.
+
+The current itinerary spans 12 consecutive days from January 21 to February 1, 2027. Show both flight numbers, terminal 2 at each airport, the ticket's local times, and when online check-in opens. Keep arrival-day activities on January 21, leave January 22 open, move the outlets, Taipei 101 and dinner to January 23 as confirmed, and reserve February 1 for the return flight and airport transfer. Preserve the January 24 to 31 schedule, existing accommodation plan, and expense views. Keep the early return airport pickup time pending.
+
+The site home and README should direct travellers to the current dashboard itinerary. Keep the earlier standalone planning pages available as references. Verify the 12 dates, weekday labels, exact public flight details, the open day and moved activities, both itinerary links, phone and desktop layouts, and both expense views. Revert the PR to restore the previous dashboard schedule and home route.
+
+Candidate checks matched all weekdays and ticket times, verified that January 24 to 31 and the expense implementation match the integration base, and confirmed the site home opens the itinerary. Browser checks at 375 and 1100 pixels exercised the itinerary and Expenses tabs, confirmed both live expense totals and showed both flight cards without clipping.
