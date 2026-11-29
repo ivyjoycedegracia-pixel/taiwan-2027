@@ -63,3 +63,9 @@ The 7 pax Regular Ximending row uses the NT$31,514.40 quote and the latest avail
 Verify the current rate and a changed-rate fixture, exact and fractional peso boundaries, provider failure with a dated saved rate, shared edits completing in either order, sorted and filtered totals on mobile and desktop, editor submissions, both group views and the published site. Reverting the PR restores the previous fixed peso estimate.
 
 Candidate verification observed the provider rate of ₱1.9324 per NT$1 dated November 29, 2026, a ₱60,899 total, and a ₱8,700 Regular share. The live Regular budget is ₱65,340.63 and Senior is ₱55,431.43. Browser fixtures at 375 and 1100 pixels covered exact and fractional ceiling boundaries, a revised NT-dollar quote and rate arriving in both orders, the dated saved rate on failure, Agoda subtotals, numeric sorting and both group budgets. The editor rejected a PHP-only quote and built an NT-dollar scoped change without submitting it.
+
+## Ximen Night Market on arrival night
+
+Owner is the main session using ivyjoycedegracia-pixel. Integration base is 11e3b7c3c1af8ae8e32e27bdf567bab05f26b47d. Candidate is feature/taiwan-dinner-plan. Next checkpoint is focused verification and fresh GPT-6.1 Sol high review.
+
+Show dinner at Ximen Night Market at the existing 6:30 PM time on January 21. Move Mala Hotpot to January 26 after the Beitou and Yangmingshan tour, which has an open evening. Preserve the January 22 free day, all other dates and activities and both expense views. Verify the two day cards and the public itinerary link. Reverting the PR restores the previous dinner schedule.
