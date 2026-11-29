@@ -17,6 +17,14 @@ const budgetEntries = (() => {
       value >= 0 && value <= Number.MAX_SAFE_INTEGER / 100;
   }
 
+  function twdCents(value) {
+    const match = typeof value === 'string' &&
+      /^(?:NT\$\s*|NTD\s+)(\d+|\d{1,3}(?:,\d{3})+)(?:\.(\d{1,2}))?$/i.exec(value.trim());
+    if (!match) return null;
+    const cents = Number(match[1].replaceAll(',', '') + (match[2] ?? '').padEnd(2, '0'));
+    return Number.isSafeInteger(cents) && cents > 0 ? cents : null;
+  }
+
   const fieldChecks = [
     value => textField(value, 100),
     value => textField(value, 400),
@@ -224,7 +232,8 @@ const budgetEntries = (() => {
         const id = workbookId(table.id, values);
         const record = {
           id, values, groups: [table.id], original: values,
-          sharedFare: index === table.mergedCostRow + 1
+          sharedFare: index === table.mergedCostRow + 1,
+          twdExpense: index === table.twdExpense?.row
         };
         if (values.some(value => value !== null)) directory.set(id, record);
         return record;
@@ -293,5 +302,5 @@ const budgetEntries = (() => {
     };
   }
 
-  return { compose, entryScopes, load, project, valid };
+  return { compose, entryScopes, load, project, twdCents, valid };
 })();
