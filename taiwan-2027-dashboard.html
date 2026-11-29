@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Taiwan 2027 | Budget and itinerary</title>
+  <title>Taiwan 2027 | Expenses and daily itinerary</title>
   <style>
     :root {
       --ink: var(--foreground, #20352e);
@@ -52,7 +52,7 @@
       top: 0;
       z-index: 1;
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 4px;
       margin: 18px 0;
       border: 1px solid var(--line);
@@ -79,6 +79,8 @@
       color: var(--total-ink);
       background: var(--total-bg);
     }
+
+    .group-control { display: inline-block; margin-bottom: 12px; }
 
     .summary {
       display: grid;
@@ -133,7 +135,7 @@
     .table-controls { display: flex; align-items: end; gap: 12px; margin-top: 12px; }
     .filter-control { flex: 1; min-width: 0; max-width: 220px; }
     .control-label { display: block; margin-bottom: 4px; color: var(--muted); font-size: 12px; font-weight: 650; }
-    .table-controls select, .sort-button, .purchase-filter summary {
+    select, .sort-button, .purchase-filter summary {
       min-height: 44px;
       border: 1px solid color-mix(in srgb, var(--line) 55%, var(--muted));
       border-radius: 8px;
@@ -142,7 +144,8 @@
       font: inherit;
       cursor: pointer;
     }
-    .table-controls select { width: 100%; padding: 6px 9px; }
+    select { width: 100%; padding: 6px 9px; }
+    .group-control select { min-width: 154px; }
     .purchase-filter { position: relative; }
     .purchase-filter summary {
       display: flex;
@@ -440,9 +443,23 @@
 <body>
   <main>
     <h1>Taiwan 2027</h1>
-    <div class="tabs" role="tablist" aria-label="Taiwan trip dashboard"></div>
+    <div class="tabs" role="tablist" aria-label="Taiwan trip dashboard">
+      <button type="button" class="tab" id="tab-expenses" role="tab" aria-controls="panel-expenses" aria-selected="true">Expenses</button>
+      <button type="button" class="tab" id="tab-itinerary" role="tab" aria-controls="panel-itinerary" aria-selected="false" tabindex="-1">Daily itinerary</button>
+    </div>
     <div id="panels">
-      <section id="panel-itinerary" role="tabpanel" tabindex="0" hidden>
+      <section id="panel-expenses" role="tabpanel" aria-labelledby="tab-expenses" tabindex="0">
+        <label class="group-control">
+          <span class="control-label">Traveller group</span>
+          <select id="traveller-group"></select>
+        </label>
+        <div id="budget-groups"></div>
+        <footer>
+          Workbook snapshot
+          <p id="shared-status" role="status"></p>
+        </footer>
+      </section>
+      <section id="panel-itinerary" role="tabpanel" aria-labelledby="tab-itinerary" tabindex="0" hidden>
         <div class="trip-board">
           <header class="trip-cover">
             <div class="trip-cover-copy">
@@ -786,14 +803,10 @@
         </div>
       </section>
     </div>
-    <footer>
-      Workbook snapshot
-      <p id="shared-status" role="status"></p>
-    </footer>
   </main>
 
   <template id="panel-template">
-    <section role="tabpanel" tabindex="0" hidden>
+    <div hidden>
       <div class="summary">
         <div class="total">
           <p>Total per person</p>
@@ -857,7 +870,7 @@
           <tbody></tbody>
         </table>
       </div>
-    </section>
+    </div>
   </template>
 
   <script type="application/json" id="workbook-data">
@@ -873,10 +886,6 @@
     const tables = JSON.parse(document.querySelector('#workbook-data').textContent);
     const currency = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' });
     const textCollator = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
-    const tabs = [];
-    const panels = [];
-    let lastBudgetTab = 0;
-    const updateTables = [];
 
     function element(tag, content = '', className = '') {
       const node = document.createElement(tag);
@@ -1146,66 +1155,74 @@
     }
 
     function activateTab(index, focus = false) {
+      const previousFocus = document.activeElement;
       tabs.forEach((tab, position) => {
         const selected = position === index;
         tab.setAttribute('aria-selected', selected);
         tab.tabIndex = selected ? 0 : -1;
         panels[position].hidden = !selected;
-        const openFilter = panels[position].querySelector('.purchase-filter[open]');
-        if (!selected && openFilter) openFilter.open = false;
+        if (!selected) {
+          closePurchaseFilter(panels[position]);
+          if (tab === previousFocus || panels[position].contains(previousFocus)) focus = true;
+        }
       });
-      const isItinerary = tabs[index].id === 'tab-itinerary';
-      if (!isItinerary) lastBudgetTab = index;
-      document.querySelector('#shared-status').hidden = isItinerary;
       if (focus) tabs[index].focus();
       if (tabList.getBoundingClientRect().top <= 0) window.scrollTo(0, 0);
     }
 
     const tabList = document.querySelector('.tabs');
-    const panelList = document.querySelector('#panels');
+    const tabs = [...tabList.querySelectorAll('[role="tab"]')];
+    const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+    const groupSelect = document.querySelector('#traveller-group');
+    const groupList = document.querySelector('#budget-groups');
     const template = document.querySelector('#panel-template');
 
-    function addTab(id, name, panel) {
-      const index = tabs.length;
-      const tab = element('button', name, 'tab');
-      tab.type = 'button';
-      tab.id = 'tab-' + id;
-      tab.setAttribute('role', 'tab');
-      tab.setAttribute('aria-controls', panel.id);
-      tab.addEventListener('click', () => activateTab(index));
-      tab.addEventListener('keydown', event => {
-        const destinations = {
-          ArrowLeft: (index + tabs.length - 1) % tabs.length,
-          ArrowRight: (index + 1) % tabs.length,
-          Home: 0,
-          End: tabs.length - 1
-        };
-        if (!Object.hasOwn(destinations, event.key)) return;
-        event.preventDefault();
-        activateTab(destinations[event.key], true);
-      });
-
-      panel.setAttribute('aria-labelledby', tab.id);
-      tabs.push(tab);
-      panels.push(panel);
-      tabList.append(tab);
-      panelList.append(panel);
+    function closePurchaseFilter(panel) {
+      const openFilter = panel.querySelector('.purchase-filter[open]');
+      if (openFilter) openFilter.open = false;
     }
 
-    tables.forEach(table => {
+    function linkedTabIndex() {
+      return location.hash === '#itinerary' ? 1 : 0;
+    }
+
+    function selectTab(index, focus = false) {
+      if (linkedTabIndex() !== index) {
+        const url = new URL(location.href);
+        url.hash = index === 1 ? 'itinerary' : '';
+        history.pushState(null, '', url);
+      }
+      activateTab(index, focus);
+    }
+
+    const updateTables = tables.map(table => {
       const panel = template.content.firstElementChild.cloneNode(true);
       panel.id = 'panel-' + table.id;
       panel.querySelector('table').setAttribute('aria-label', table.name + ' budget breakdown');
-      updateTables.push(connectBudgetTable(panel, table));
-      addTab(table.id, table.name, panel);
+      groupList.append(panel);
+      groupSelect.add(new Option(table.name, panel.id));
+      return connectBudgetTable(panel, table);
     });
 
-    addTab('itinerary', 'Itinerary', document.querySelector('#panel-itinerary'));
-    function openLinkedTab() {
-      activateTab(location.hash === '#itinerary' ? tabs.length - 1 : lastBudgetTab);
+    function showSelectedGroup() {
+      for (const panel of groupList.children) {
+        panel.hidden = panel.id !== groupSelect.value;
+        if (panel.hidden) closePurchaseFilter(panel);
+      }
     }
-    openLinkedTab();
-    window.addEventListener('hashchange', openLinkedTab);
+
+    groupSelect.addEventListener('change', showSelectedGroup);
+    showSelectedGroup();
+    tabs.forEach((tab, index) => tab.addEventListener('click', () => selectTab(index)));
+    tabList.addEventListener('keydown', event => {
+      const index = tabs.indexOf(event.target);
+      const destinations = { ArrowLeft: 1 - index, ArrowRight: 1 - index, Home: 0, End: 1 };
+      if (index < 0 || !Object.hasOwn(destinations, event.key)) return;
+      event.preventDefault();
+      selectTab(destinations[event.key], true);
+    });
+    activateTab(linkedTabIndex());
+    window.addEventListener('hashchange', () => activateTab(linkedTabIndex()));
 
     document.addEventListener('pointerdown', event => {
       const openFilter = document.querySelector('.purchase-filter[open]');
