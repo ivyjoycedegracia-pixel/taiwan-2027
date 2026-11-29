@@ -33,3 +33,13 @@ The public dashboard has two primary tabs, Expenses and Daily itinerary. Expense
 Verify both tabs, all group selections, filter and sort state, keyboard navigation, direct links, browser Back and Forward, and narrow and desktop layouts. Check the public dashboard and editor against published bytes and verify the owner-only GitHub handoff without posting an expense. The navigation change can be reverted independently of expense records.
 
 Candidate verification used a signed-out browser with the live shared expense feed. It confirmed both primary tabs at 1280 and 375 pixels, all three group totals, the existing 11 itinerary cards and cover photo, and no horizontal overflow on mobile. Selecting Onsite kept the purchase menu open and showed ₱15,819.23 for 7 pax Regular. The group, filter and per-person sort persisted when returning from the itinerary. Home moved keyboard focus to Expenses, and Back and Forward restored their corresponding tabs.
+
+## Confirmed seven travellers
+
+Owner is the main session using ivyjoycedegracia-pixel. Integration base is d48dfec86722ca68fd7922d8940396f7bf2f0770. Candidate is feature/seven-traveller-dashboard. Next checkpoint is browser verification and fresh GPT-6.1 Sol high review of the exact base and head.
+
+Expenses defaults to 7 pax Regular and offers 7 pax Senior as the only other group. New adds and edits in the editor target the two active groups. Keep the historical 5 pax workbook rows and change records available for replay, since published changes can target several groups together. Preserve the two 7 pax totals, filters, sorting, the itinerary, and owner-only publishing. This applies to the main dashboard and its editor.
+
+Verify the public selector and both live expense totals on desktop and mobile, and verify itinerary navigation. Verify editor add and edit scopes, historical replay and an entry with an archived membership. Prepare one edit without posting it. Confirm the Pages deployment and compare its bytes to reviewed source. Reverting the dashboard change restores the group selector without changing shared expense records.
+
+Candidate checks confirmed Regular is the default and the only alternative is Senior. Both published totals remain ₱66,477.63 and ₱57,584.43. The desktop dashboard replayed the existing Food and Snow Mountain edits, which include 5 pax targets. The 375-pixel render verified the 11 itinerary days, budget filter subtotal and view state after returning from the itinerary. An editor fixture confirmed a 5 pax-only entry cannot be selected and an older three-group entry can still be edited for both active groups without changing its archived value.

@@ -1195,14 +1195,17 @@
       activateTab(index, focus);
     }
 
-    const updateTables = tables.map(table => {
+    const updateTables = new Map();
+    for (const table of tables) {
+      // Replay older shared edits against the full workbook, including the retired group.
+      if (table.id === 'five') continue;
       const panel = template.content.firstElementChild.cloneNode(true);
       panel.id = 'panel-' + table.id;
       panel.querySelector('table').setAttribute('aria-label', table.name + ' budget breakdown');
       groupList.append(panel);
       groupSelect.add(new Option(table.name, panel.id));
-      return connectBudgetTable(panel, table);
-    });
+      updateTables.set(table.id, connectBudgetTable(panel, table));
+    }
 
     function showSelectedGroup() {
       for (const panel of groupList.children) {
@@ -1240,7 +1243,7 @@
       budgetEntries.load().then(changes => {
         if (!changes.length) return;
         const latest = budgetEntries.project(tables, changes);
-        latest.tables.forEach((table, index) => updateTables[index](table));
+        for (const table of latest.tables) updateTables.get(table.id)?.(table);
       }).catch(() => {
         document.querySelector('#shared-status').textContent = 'Shared changes are temporarily unavailable. Reload this page to retry.';
       });
