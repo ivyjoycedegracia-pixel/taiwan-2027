@@ -53,3 +53,13 @@ The current itinerary spans 12 consecutive days from January 21 to February 1, 2
 The site home and README should direct travellers to the current dashboard itinerary. Keep the earlier standalone planning pages available as references. Verify the 12 dates, weekday labels, exact public flight details, the open day and moved activities, both itinerary links, phone and desktop layouts, and both expense views. Revert the PR to restore the previous dashboard schedule and home route.
 
 Candidate checks matched all weekdays and ticket times, verified that January 24 to 31 and the expense implementation match the integration base, and confirmed the site home opens the itinerary. Browser checks at 375 and 1100 pixels exercised the itinerary and Expenses tabs, confirmed both live expense totals and showed both flight cards without clipping.
+
+## Live Ximending peso conversion
+
+Owner is the main session using ivyjoycedegracia-pixel. Integration base is 21e0ab21038dbbb0e678ae5b90aa8e6143aee5d2. Candidate is feature/live-ximending-peso-conversion. Next checkpoint is browser verification and fresh GPT-6.1 Sol high review of the exact base and head.
+
+The 7 pax Regular Ximending row uses the NT$31,514.40 quote and the latest available daily TWD/PHP rate from Frankfurter. Show the source amount, rate date and provider, and round the converted total and the existing seven-way share up to whole pesos. Keep the extra-share note for Sharee and Kevin and the existing senior allocation. Apply the converted share to expense totals, largest costs, sorting and purchase subtotals. The editor should accept an updated NT-dollar quote for the row and explain that the peso share is calculated.
+
+Verify the current rate and a changed-rate fixture, exact and fractional peso boundaries, provider failure with a dated saved rate, shared edits completing in either order, sorted and filtered totals on mobile and desktop, editor submissions, both group views and the published site. Reverting the PR restores the previous fixed peso estimate.
+
+Candidate verification observed the provider rate of ₱1.9324 per NT$1 dated November 29, 2026, a ₱60,899 total, and a ₱8,700 Regular share. The live Regular budget is ₱65,340.63 and Senior is ₱55,431.43. Browser fixtures at 375 and 1100 pixels covered exact and fractional ceiling boundaries, a revised NT-dollar quote and rate arriving in both orders, the dated saved rate on failure, Agoda subtotals, numeric sorting and both group budgets. The editor rejected a PHP-only quote and built an NT-dollar scoped change without submitting it.
