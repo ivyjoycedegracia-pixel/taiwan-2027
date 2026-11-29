@@ -23,3 +23,13 @@ Observable outcome: selecting any 5-person or 7-person daily amount on the summa
 Implementation direction: use an in-page native dialog, driven by the existing calculate() model. Native buttons provide keyboard access. Verify opening both group sizes across dates, changed budget options, exact item sums, close / Escape / backdrop dismissal, focus restoration, and small-screen layout. Reuse existing full budget evidence; check the unaffected budget page for regressions from shared rendering code. Publish only the two generated HTML pages plus this review record; local generation inputs remain outside the public source change.
 
 Focused verification: 97 initial dialog / model checks passed at 375px and 728px, plus focus restoration and 4 changed-choice cases at each width. All 22 amount buttons show the correct day, group size, line items and exact two-decimal subtotal. Shared-price division, close button, cancel/Escape handler and backdrop dismissal passed. Native modal focus behavior and small-screen bounds were checked. Five shared-budget regression checks passed, including unchanged baseline totals, option changes and reset. No prices, source budget data or travel dates changed.
+
+## Expenses and daily itinerary tabs
+
+Owner is the main session using the verified ivyjoycedegracia-pixel account. Integration base is 138580c3709d973cc2dbf7d46990f901108984cb. Candidate is feature/two-trip-dashboard-tabs. Next checkpoint is browser verification followed by fresh GPT-6.1 Sol high review of the exact base and head.
+
+The public dashboard has two primary tabs, Expenses and Daily itinerary. Expenses has one traveller group selector for 5 pax, 7 pax Regular and 7 pax Senior. Preserve each group's filter and sort state, the existing budget totals and shared edits, all itinerary content, the itinerary deep link, and the separate owner-only publishing flow.
+
+Verify both tabs, all group selections, filter and sort state, keyboard navigation, direct links, browser Back and Forward, and narrow and desktop layouts. Check the public dashboard and editor against published bytes and verify the owner-only GitHub handoff without posting an expense. The navigation change can be reverted independently of expense records.
+
+Candidate verification used a signed-out browser with the live shared expense feed. It confirmed both primary tabs at 1280 and 375 pixels, all three group totals, the existing 11 itinerary cards and cover photo, and no horizontal overflow on mobile. Selecting Onsite kept the purchase menu open and showed ₱15,819.23 for 7 pax Regular. The group, filter and per-person sort persisted when returning from the itinerary. Home moved keyboard focus to Expenses, and Back and Forward restored their corresponding tabs.
