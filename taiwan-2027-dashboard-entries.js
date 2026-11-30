@@ -182,14 +182,16 @@ const budgetEntries = (() => {
     record.removedPayments.set(group, fields(groupValues(record, group)).slice(legacyFieldCount));
   }
 
+  // A tab keeps its own payment. A tab joining an entry gets back the payment it had before
+  // it was removed, or starts unpaid; it never copies another tab's payment.
   function priorPayment(record, group) {
     return record.groups.includes(group)
       ? fields(groupValues(record, group)).slice(legacyFieldCount)
-      : record.removedPayments?.get(group) ?? null;
+      : record.removedPayments?.get(group) ?? [null, null];
   }
 
   function withPayment(values, paid) {
-    return paid ? [...values.slice(0, legacyFieldCount), ...paid] : values;
+    return [...values.slice(0, legacyFieldCount), ...paid];
   }
 
   function entryScopes(directory, record) {
@@ -248,12 +250,14 @@ const budgetEntries = (() => {
         after: { values, groups: membership.after }
       });
       if (status === 'Published') {
-        const setsPayment = change.columns.some(column => column >= legacyFieldCount);
         for (const group of membership.after) {
           if (first.groups.includes(group)) continue;
-          // A tab added without payment fields starts unpaid rather than copying another tab's payment.
-          const paid = setsPayment ? null : first.removedPayments?.get(group) ?? [null, null];
-          first.groupValues.set(group, toRow(withPayment(values, paid)));
+          const joined = withPayment(values, priorPayment(first, group));
+          // Payment fields changed in this same edit apply to the joining tab too.
+          change.columns.forEach((column, index) => {
+            if (column >= legacyFieldCount) joined[column] = change.values[index];
+          });
+          first.groupValues.set(group, toRow(joined));
         }
         for (const group of first.groups) {
           if (membership.after.includes(group)) continue;
@@ -332,7 +336,7 @@ const budgetEntries = (() => {
           record.groups = change.groups;
           record.groupValues.clear();
           for (const [group, paid] of payments) {
-            if (paid && paid.some((value, index) => value !== values[legacyFieldCount + index])) {
+            if (paid.some((value, index) => value !== values[legacyFieldCount + index])) {
               record.groupValues.set(group, toRow(withPayment(values, paid)));
             }
           }
