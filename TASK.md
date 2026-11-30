@@ -105,3 +105,13 @@ Add an optional Due date column and date picker to the shared checklist. Travell
 Verify legacy tasks and cached clients, date creation and updates, explicit clearing, invalid dates, revision conflicts, and a date displayed in different time zones. Update the existing Apps Script web app version so the checklist URL and tasks carry forward. Verify anonymous access after the dashboard goes live. Reverting the UI hides the field while the storage keeps saved dates.
 
 Candidate storage checks covered old and new clients, existing tasks, setting, updating and clearing dates, valid leap days, invalid dates and stale revisions. Browser fixtures at 375 and 1100 pixels verified the new date picker, date display and persistence with browser defaults in Los Angeles and Manila, and preservation of completion and other fields.
+
+## Sort the checklist by its columns
+
+Owner is the main session using ivyjoycedegracia-pixel. Integration base is 48fbcd0a1da58c047b849956577328796c00a2ff. Candidate is feature/sort-checklist-columns. Next checkpoint is focused browser verification and fresh GPT-6.1 Sol high review.
+
+Provide a Sort by menu for Done, To do, Due date, Details, POC, Payment by, Amount and Comments. Support ascending, descending and the original checklist order on phone and desktop. Keep blank values last in either direction, retain task order for ties and compare amount numbers within their respective currency. Keep the current view order when travellers refresh, edit or check tasks. Sorting changes only the local view and makes no changes to shared storage.
+
+Verify all fields, date and amount ordering, blank and tied values, active header state, original order, edit and refresh behavior, mobile bounds and the public checklist. Reverting the PR restores the prior display order.
+
+Browser fixtures at 375 and 1100 pixels passed both directions for all eight fields. They covered numerical amounts within currencies, calendar dates, blank values, stable ties, the active header, restoring checklist order and keeping the sort after refreshing, editing a due date or completing a task. The sort itself sent no writes. Keyboard focus followed edited or completed rows after reordering.
