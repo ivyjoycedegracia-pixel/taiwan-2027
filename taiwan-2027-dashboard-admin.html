@@ -250,6 +250,9 @@
     const tokenStatus = document.querySelector('#token-status');
     const directState = document.querySelector('#direct-state');
 
+    let tokenCheck = 0;
+    let saving = false;
+
     function storedToken() {
       try { return localStorage.getItem(tokenKey) || ''; } catch { return ''; }
     }
@@ -360,7 +363,7 @@
       scopeLabel.textContent = label;
       scopeSummary.setAttribute('aria-label', 'Edit scope: ' + label);
       selectAllScopes.disabled = targets.length === scopes.length;
-      submitEntry.disabled = scopes.length > 0 && targets.length === 0;
+      submitEntry.disabled = saving || scopes.length > 0 && targets.length === 0;
       scopeHelp.hidden = !scopes.length || targets.length === 1;
       scopeHelp.textContent = targets.length
         ? 'Fields you change will be applied to the selected tabs.'
@@ -469,6 +472,10 @@
     }
 
     form.addEventListener('submit', event => {
+      if (saving) {
+        event.preventDefault();
+        return;
+      }
       error.textContent = '';
       if (scopes.length && !selectedScopes().length) {
         event.preventDefault();
@@ -568,12 +575,16 @@
         return;
       }
       tokenStatus.textContent = 'Checking the token with GitHub…';
+      const check = ++tokenCheck;
       try {
         const login = await budgetEntries.checkToken(token);
+        // Forget or a newer check during the request wins.
+        if (check !== tokenCheck) return;
         localStorage.setItem(tokenKey, token);
         tokenInput.value = '';
         tokenStatus.textContent = 'Saved. Changes now publish directly as ' + login + '.';
       } catch (failure) {
+        if (check !== tokenCheck) return;
         tokenStatus.textContent = failure.code === 'wrong-account'
           ? 'That token belongs to ' + (failure.login || 'another account') + '. Use a token from ivyjoycedegracia-pixel.'
           : failure.code === 'rejected'
@@ -583,12 +594,14 @@
       showDirectSave();
     });
     document.querySelector('#token-forget').addEventListener('click', () => {
+      tokenCheck++;
       try { localStorage.removeItem(tokenKey); } catch {}
       tokenStatus.textContent = 'Token removed from this device.';
       showDirectSave();
     });
 
     async function saveDirectly(change, name, token) {
+      saving = true;
       submitEntry.disabled = true;
       status.textContent = 'Saving…';
       try {
@@ -608,10 +621,11 @@
           rejected: 'GitHub rejected the saved token. It may have expired. Update it under Direct save.',
           forbidden: 'The token cannot create issues in taiwan-2027. Give it Issues: Read and write for this repository.',
           'wrong-account': 'The token belongs to another account, so the change will not appear. Update it under Direct save.',
-          label: 'The change was created but GitHub did not add the dashboard-entry label, so it will not appear yet. Add the label on GitHub.'
+          label: 'The change was created but GitHub did not add the dashboard-entry label, so it will not appear yet. Add the label on GitHub.',
+          unknown: 'GitHub did not confirm the save. Reload the page and check the edit trail before saving again.'
         };
         status.textContent = '';
-        error.textContent = messages[failure.code] ?? 'GitHub could not be reached, so nothing was saved. Try again.';
+        error.textContent = messages[failure.code] ?? messages.unknown;
         if (failure.url) {
           const link = trailElement('a', ' Open the issue');
           link.href = failure.url;
@@ -620,6 +634,7 @@
           error.append(link);
         }
       } finally {
+        saving = false;
         submitEntry.disabled = false;
       }
     }
