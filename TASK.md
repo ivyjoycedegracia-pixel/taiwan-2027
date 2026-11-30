@@ -159,3 +159,9 @@ Preserve both flights, the Easy Card errand, the existing tour stop lists and ph
 Owner is the main session using ivyjoycedegracia-pixel. Integration base is e4237b008d698cf6cebdc872f3d4e42f2e80cf2c. Candidate is feature/easy-card-reminder. Next checkpoint is fresh GPT-6.1 Sol high review.
 
 Remove the timed 5:45 PM Easy Card item from Jan 21. Show "Reminder: buy Easy Card and load 1000 before going." on the 6 PM Longshan Temple entry. Preserve the other Jan 21 items, the other day cards, Expenses and Checklist. Verify the Jan 21 card at phone width. Reverting the PR restores the timed item.
+
+## Leofoo Village route note
+
+Owner is the main session using ivyjoycedegracia-pixel. Integration base is 8b1d67f1d8a80bc7a186f79d0e722ab106dc29e6. Candidate is feature/leofoo-bus-5350. Next checkpoint is fresh GPT-6.1 Sol high review.
+
+On the Jan 23 8 AM "Leave the hotel" entry, replace the route note with "Ride the Blue Line to Zhongxiao Dunhua, then ride bus 5350." as the user specified. Preserve everything else. Reverting the PR restores the previous note.
