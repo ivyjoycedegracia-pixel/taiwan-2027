@@ -309,8 +309,12 @@ const budgetEntries = (() => {
       if (record?.sharedFare) values[4] = null;
       if (history) {
         const earlier = record ? { values: fields(record.values), groups: record.groups } : null;
+        // A five-field snapshot predates payments, so show the payment as it stood, not as blank.
+        const before = change.before
+          ? { ...change.before, values: completeFields(change.before.values, earlier?.values) }
+          : earlier;
         trail.push({
-          id, change, status, before: change.before ?? earlier,
+          id, change, status, before,
           after: { values, groups: change.groups }
         });
       }
