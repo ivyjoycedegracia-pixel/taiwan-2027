@@ -69,3 +69,15 @@ Candidate verification observed the provider rate of ₱1.9324 per NT$1 dated No
 Owner is the main session using ivyjoycedegracia-pixel. Integration base is 11e3b7c3c1af8ae8e32e27bdf567bab05f26b47d. Candidate is feature/taiwan-dinner-plan. Next checkpoint is focused verification and fresh GPT-6.1 Sol high review.
 
 Show dinner at Ximen Night Market at the existing 6:30 PM time on January 21. Move Mala Hotpot to January 26 after the Beitou and Yangmingshan tour, which has an open evening. Preserve the January 22 free day, all other dates and activities and both expense views. Verify the two day cards and the public itinerary link. Reverting the PR restores the previous dinner schedule.
+
+## Shared trip checklist
+
+Owner is the main session using ivyjoycedegracia-pixel. Integration base is af8391a713fecd073d70548c659bf67af90dbeff. Candidate is feature/shared-trip-checklist. Next checkpoint is browser and storage verification, followed by fresh GPT-6.1 Sol high review of the exact candidate.
+
+The third dashboard tab shows a left-hand Done checkbox followed by To do, Details, POC, Payment by, Amount, and Comments. Anyone with the dashboard link can add a task, edit any field, and check or uncheck tasks without signing in. Changes persist for other visitors. Start with the trip's predeparture tasks and leave assignments and amounts open. Preserve the existing itinerary, owner-only expense changes, and direct links.
+
+Verify desktop and phone layouts, keyboard tabs and dialog handling, creation and editing across browser sessions, completion and reopening, persistence after reload, concurrent edits, request failure and retry, and the published anonymous dashboard and store. Use an owner-authorized Google Apps Script web app for shared storage. Source rollback removes the dashboard tab while retaining stored checklist data.
+
+Candidate checks used the anonymous Apps Script deployment to load the five initial tasks, mark and reopen a task, edit all six fields, and confirm those changes in a second unauthenticated request. The server rejected a stale edit and the original task values were restored. Browser fixtures at 375 and 1100 pixels used the same storage implementation to verify adding tasks, completion, refresh, conflict feedback, retry, and tab navigation. The earlier itinerary and expense data were compared against the integration base.
+
+The first review found that browser Back could leave a task dialog open while its tab was hidden. A browser fixture reproduced the problem, then verified that closing the dialog on tab exit keeps the destination interactive and permits reopening the editor on return.
