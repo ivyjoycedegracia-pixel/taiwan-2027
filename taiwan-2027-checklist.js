@@ -7,16 +7,26 @@
   const status = panel.querySelector('#checklist-status');
   const add = panel.querySelector('#checklist-add');
   const refresh = panel.querySelector('#checklist-refresh');
+  const sortBy = panel.querySelector('#checklist-sort-by');
+  const sortOrder = panel.querySelector('#checklist-sort-order');
   const dialog = panel.querySelector('#checklist-editor');
   const title = panel.querySelector('#checklist-editor-title');
   const form = panel.querySelector('#checklist-form');
   const formStatus = panel.querySelector('#checklist-form-status');
   const cancel = panel.querySelector('#checklist-cancel');
   const save = form.querySelector('button[type="submit"]');
-  const fields = [...panel.querySelectorAll('th[data-field]')].map(cell => ({
-    name: cell.dataset.field, label: cell.textContent
+  const fields = [...panel.querySelectorAll('th[data-field]')].map(header => ({
+    name: header.dataset.field, label: header.textContent, header
   }));
+  const sortHeaders = new Map([
+    ['done', panel.querySelector('th.checklist-done')],
+    ...fields.map(({ name, header }) => [name, header])
+  ]);
+  for (const [name, header] of sortHeaders) sortBy.add(new Option(header.textContent, name));
+
   const dateFormat = new Intl.DateTimeFormat('en-PH', { dateStyle: 'medium', timeZone: 'UTC' });
+  const textOrder = new Intl.Collator('en-PH', { numeric: true, sensitivity: 'base' });
+  const currencyCodes = { '₱': 'PHP', 'NT$': 'TWD', NTD: 'TWD' };
 
   let items = null;
   let busy = false;
@@ -32,15 +42,50 @@
   function syncControls() {
     refresh.disabled = busy || !serviceUrl;
     add.disabled = busy || items === null;
+    sortBy.disabled = busy || items === null;
+    sortOrder.disabled = sortBy.disabled || !sortBy.value;
     cancel.disabled = busy;
     save.disabled = busy;
     for (const input of itemsBody.querySelectorAll('input, button')) input.disabled = busy;
   }
 
+  function price(value) {
+    const parts = /^(?:(₱|NT\$|PHP|TWD|NTD)\s*)?(-?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?)(?:\s*(PHP|TWD|NTD))?$/i.exec(value);
+    if (!parts || (parts[1] && parts[3])) return null;
+    const currency = (parts[1] || parts[3] || '').toUpperCase();
+    return { currency: currencyCodes[currency] ?? currency, value: Number(parts[2].replaceAll(',', '')) };
+  }
+
+  function comparePrices(left, right, direction) {
+    const a = price(left);
+    const b = price(right);
+    if (!a || !b) {
+      if (a || b) return a ? -1 : 1;
+      return direction * textOrder.compare(left, right);
+    }
+    return direction * (textOrder.compare(a.currency, b.currency) || a.value - b.value);
+  }
+
+  function sortedItems(field, direction) {
+    if (!field) return items;
+    const sign = direction === 'descending' ? -1 : 1;
+    return [...items].sort((left, right) => {
+      if (field === 'done') return sign * (Number(left.done) - Number(right.done));
+      const a = left[field] ?? '';
+      const b = right[field] ?? '';
+      if (!a || !b) return Number(!a) - Number(!b);
+      return field === 'amount' ? comparePrices(a, b, sign) : sign * textOrder.compare(a, b);
+    });
+  }
+
   function showItems() {
     frame.hidden = items.length === 0;
     count.textContent = items.filter(item => item.done).length + ' of ' + items.length + ' done';
-    itemsBody.replaceChildren(...items.map(item => {
+    for (const [name, header] of sortHeaders) {
+      if (name === sortBy.value) header.setAttribute('aria-sort', sortOrder.value);
+      else header.removeAttribute('aria-sort');
+    }
+    itemsBody.replaceChildren(...sortedItems(sortBy.value, sortOrder.value).map(item => {
       const row = node('tr', '');
       row.setAttribute('role', 'row');
       row.dataset.done = item.done;
@@ -191,6 +236,8 @@
   dialog.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
   add.addEventListener('click', () => showEditor());
   refresh.addEventListener('click', load);
+  sortBy.addEventListener('change', showItems);
+  sortOrder.addEventListener('change', showItems);
   panel.addEventListener('checklist-open', load);
   syncControls();
   if (!panel.hidden) load();
