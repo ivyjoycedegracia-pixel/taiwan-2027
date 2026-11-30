@@ -209,3 +209,9 @@ Add a step to the Feb 1 card between leaving for the airport and the 6:55 AM fli
 Owner is the main session using ivyjoycedegracia-pixel. Integration base is b4ed6301a1595f0c5e4dbfdc58dbaf7d71373841. Candidate is feature/claim-pocket-wifi. Next checkpoint is fresh GPT-6.1 Sol high review.
 
 Add a step to the Jan 21 card right after the 2 PM Taiwan Immigration: claim the 2 pocket WiFi units at Taoyuan Terminal 2, with a reminder to ask how to return them before the 6:55 AM flight on Feb 1. Preserve the other Jan 21 items and every other card. Reverting the PR removes the step.
+
+## Taichung share note for one Hotel Hesper night
+
+Owner is the main session using ivyjoycedegracia-pixel. Integration base is faef73c7cd2b84c16a8792368bd3b5daffd8432b. Candidate is fix/taichung-share-note. Next checkpoint is fresh GPT-6.1 Sol high review.
+
+The user changed Taichung lodging to 1 night in 2 quadruple rooms at Hotel Hesper for ₱9,897 in total, published for 7 pax Regular in issue #79 (₱1,414 per person, ₱9,897 / 7 rounded up). Sharee and Kevin still each pay one extra share. The row note is part of the workbook snapshot and cannot be changed through the edit trail, so change only that note from 2017.20 to 1414. Row IDs use the item and details only, so the published edit still applies. Reverting the PR restores the previous note.
