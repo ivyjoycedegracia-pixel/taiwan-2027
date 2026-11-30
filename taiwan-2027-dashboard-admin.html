@@ -96,6 +96,11 @@
     .error:empty, .status:empty { display: none; }
     .status { margin-top: 10px; }
     @media (max-width: 470px) { .pair { grid-template-columns: 1fr; } }
+    #direct-save { margin-bottom: 18px; border: 1px solid var(--line); border-radius: 12px; }
+    #direct-save > summary { padding: 11px 14px; font-weight: 650; }
+    .direct-body { display: grid; gap: 10px; padding: 0 14px 14px; }
+    .direct-body ol { margin: 0; padding-left: 20px; color: var(--muted); font-size: 13px; }
+    .direct-actions { display: flex; flex-wrap: wrap; gap: 8px; }
     /* Opened inside the Expenses page: the page already names the entry and links back. */
     body.embedded { padding: 14px; }
     body.embedded header, body.embedded .intro, body.embedded .chooser { display: none; }
@@ -117,6 +122,27 @@
       </label>
       <button type="button" id="add-entry">Add entry</button>
     </div>
+
+    <details id="direct-save">
+      <summary>Direct save <span id="direct-state" class="help"></span></summary>
+      <div class="direct-body">
+        <p class="help">Save changes from this page without opening GitHub. Set it up once on each of your own devices.</p>
+        <ol>
+          <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub's new fine-grained token page</a>, signed in as ivyjoycedegracia-pixel.</li>
+          <li>Name it, choose an expiration after the trip, and under Repository access pick <strong>Only select repositories</strong> → <strong>taiwan-2027</strong>.</li>
+          <li>Under Repository permissions set <strong>Issues</strong> to <strong>Read and write</strong>. Leave everything else as No access.</li>
+          <li>Generate the token, copy it and paste it below. Never share it in chat or email.</li>
+        </ol>
+        <label>Access token
+          <input id="token-input" type="password" autocomplete="off" spellcheck="false">
+        </label>
+        <div class="direct-actions">
+          <button type="button" id="token-save">Check and save on this device</button>
+          <button type="button" id="token-forget">Forget token</button>
+        </div>
+        <p id="token-status" class="status" role="status"></p>
+      </div>
+    </details>
 
     <details id="edit-trail">
       <summary>Edit trail <span id="trail-count" class="help"></span></summary>
@@ -179,7 +205,7 @@
     <p id="admin-status" class="status" role="status"></p>
   </main>
 
-  <script src="taiwan-2027-dashboard-entries.js?v=7"></script>
+  <script src="taiwan-2027-dashboard-entries.js?v=8"></script>
   <script>
     const form = document.querySelector('#entry-form');
     const editEntry = document.querySelector('#edit-entry');
@@ -219,6 +245,24 @@
     let editing = null;
     let scopes = [];
     let initialFields = [];
+    const tokenKey = 'taiwan-2027-github-token';
+    const tokenInput = document.querySelector('#token-input');
+    const tokenStatus = document.querySelector('#token-status');
+    const directState = document.querySelector('#direct-state');
+
+    let tokenCheck = 0;
+    let saving = false;
+
+    function storedToken() {
+      try { return localStorage.getItem(tokenKey) || ''; } catch { return ''; }
+    }
+
+    function showDirectSave() {
+      const on = Boolean(storedToken());
+      directState.textContent = on ? '(on for this device)' : '(off)';
+      document.querySelector('#token-forget').disabled = !on;
+      submitEntry.textContent = on ? 'Save' : 'Continue to GitHub';
+    }
     // The Expenses page opens this editor in a dialog for one row (entry + group) or for a new entry.
     const launch = new URLSearchParams(location.search);
     if (launch.get('embed') === '1') document.body.classList.add('embedded');
@@ -319,7 +363,7 @@
       scopeLabel.textContent = label;
       scopeSummary.setAttribute('aria-label', 'Edit scope: ' + label);
       selectAllScopes.disabled = targets.length === scopes.length;
-      submitEntry.disabled = scopes.length > 0 && targets.length === 0;
+      submitEntry.disabled = saving || scopes.length > 0 && targets.length === 0;
       scopeHelp.hidden = !scopes.length || targets.length === 1;
       scopeHelp.textContent = targets.length
         ? 'Fields you change will be applied to the selected tabs.'
@@ -428,6 +472,10 @@
     }
 
     form.addEventListener('submit', event => {
+      if (saving) {
+        event.preventDefault();
+        return;
+      }
       error.textContent = '';
       if (scopes.length && !selectedScopes().length) {
         event.preventDefault();
@@ -475,6 +523,12 @@
         details.focus();
         return;
       }
+      const token = storedToken();
+      if (token) {
+        event.preventDefault();
+        saveDirectly(change, (change.name ?? (values[0] || values[1])).slice(0, 100), token);
+        return;
+      }
       form.action = next.origin + next.pathname;
       for (const [name, value] of next.searchParams) form.elements.namedItem(name).value = value;
       status.textContent = 'Submit the prefilled issue in the GitHub tab to publish your change.';
@@ -513,6 +567,79 @@
       }
     }
 
+    document.querySelector('#token-save').addEventListener('click', async () => {
+      const token = tokenInput.value.trim();
+      if (!token) {
+        tokenStatus.textContent = 'Paste the access token first.';
+        tokenInput.focus();
+        return;
+      }
+      tokenStatus.textContent = 'Checking the token with GitHub…';
+      const check = ++tokenCheck;
+      try {
+        const login = await budgetEntries.checkToken(token);
+        // Forget or a newer check during the request wins.
+        if (check !== tokenCheck) return;
+        localStorage.setItem(tokenKey, token);
+        tokenInput.value = '';
+        tokenStatus.textContent = 'Saved. Changes now publish directly as ' + login + '.';
+      } catch (failure) {
+        if (check !== tokenCheck) return;
+        tokenStatus.textContent = failure.code === 'wrong-account'
+          ? 'That token belongs to ' + (failure.login || 'another account') + '. Use a token from ivyjoycedegracia-pixel.'
+          : failure.code === 'rejected'
+            ? 'GitHub rejected that token. Check that it was copied in full and has not expired.'
+            : 'GitHub could not be reached. Try again in a moment.';
+      }
+      showDirectSave();
+    });
+    document.querySelector('#token-forget').addEventListener('click', () => {
+      tokenCheck++;
+      try { localStorage.removeItem(tokenKey); } catch {}
+      tokenStatus.textContent = 'Token removed from this device.';
+      showDirectSave();
+    });
+
+    async function saveDirectly(change, name, token) {
+      saving = true;
+      submitEntry.disabled = true;
+      status.textContent = 'Saving…';
+      try {
+        const saved = await budgetEntries.publish(change, name, token);
+        const link = trailElement('a', 'GitHub #' + saved.number);
+        link.href = saved.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        status.replaceChildren('Saved as ', link, '. The dashboard shows it within a few seconds.');
+        if (document.body.classList.contains('embedded') && window.parent !== window) {
+          window.parent.postMessage({ type: 'expense-saved', number: saved.number }, location.origin);
+        } else {
+          setEditor(null);
+        }
+      } catch (failure) {
+        const messages = {
+          rejected: 'GitHub rejected the saved token. It may have expired. Update it under Direct save.',
+          forbidden: 'The token cannot create issues in taiwan-2027. Give it Issues: Read and write for this repository.',
+          'wrong-account': 'The token belongs to another account, so the change will not appear. Update it under Direct save.',
+          label: 'The change was created but GitHub did not add the dashboard-entry label, so it will not appear yet. Add the label on GitHub.',
+          'label-unknown': 'The change was created, but GitHub did not confirm the dashboard-entry label. Open the issue and check that it has the label before saving again.',
+          unknown: 'GitHub did not confirm the save. Reload the page and check the edit trail before saving again.'
+        };
+        status.textContent = '';
+        error.textContent = messages[failure.code] ?? messages.unknown;
+        if (failure.url) {
+          const link = trailElement('a', ' Open the issue');
+          link.href = failure.url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          error.append(link);
+        }
+      } finally {
+        saving = false;
+        submitEntry.disabled = false;
+      }
+    }
+
     function openLaunchTarget() {
       const id = launch.get('entry');
       const group = launch.get('group');
@@ -539,6 +666,7 @@
       addEntry.disabled = true;
     } else {
       submitEntry.disabled = false;
+      showDirectSave();
       loadEditor();
     }
   </script>

@@ -375,5 +375,97 @@ const budgetEntries = (() => {
     };
   }
 
-  return { compose, entryScopes, fields, load, project, twdCents, valid };
+  // Direct save: the owner's fine-grained access token (Issues: read and write on this repository)
+  // creates the same owner-authored issue that the GitHub hand-off would.
+  function apiHeaders(token) {
+    return {
+      Accept: 'application/vnd.github+json',
+      Authorization: 'Bearer ' + token,
+      'X-GitHub-Api-Version': '2022-11-28'
+    };
+  }
+
+  function apiError(code, extra = {}) {
+    return Object.assign(new Error(code), { code }, extra);
+  }
+
+  async function checkToken(token) {
+    const response = await fetch('https://api.github.com/user', {
+      headers: apiHeaders(token), credentials: 'omit', signal: AbortSignal.timeout(12000)
+    });
+    if (response.status === 401) throw apiError('rejected');
+    if (!response.ok) throw apiError('unavailable');
+    const user = await response.json();
+    if (user.id !== ownerId) throw apiError('wrong-account', { login: user.login });
+    return user.login;
+  }
+
+  function issueUrl(number) {
+    return Number.isSafeInteger(number) && number > 0 ? 'https://github.com/' + repository + '/issues/' + number : null;
+  }
+
+  // If GitHub's reply is lost, the issue may still exist. Look for it before reporting an unknown result.
+  async function findRecent(body, token) {
+    const endpoint = new URL('https://api.github.com/repos/' + repository + '/issues');
+    endpoint.search = new URLSearchParams({ state: 'all', creator: ownerLogin, sort: 'created', direction: 'desc', per_page: '20' });
+    try {
+      const response = await fetch(endpoint, { headers: apiHeaders(token), credentials: 'omit', signal: AbortSignal.timeout(12000) });
+      if (!response.ok) return null;
+      const issues = await response.json();
+      return Array.isArray(issues) ? issues.find(issue => issue.body === body && !issue.pull_request) ?? null : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function publish(change, name, token) {
+    const params = compose(change, name).searchParams;
+    // A unique attempt marker after the record lines (decode reads only the first five) lets an
+    // unconfirmed save be matched to this attempt and never to an older identical record.
+    const attempt = crypto.randomUUID?.() ?? String(Date.now()) + Math.random().toString(36).slice(2);
+    const body = params.get('body') + '\n<!-- save-attempt:' + attempt + ' -->';
+    const endpoint = 'https://api.github.com/repos/' + repository + '/issues';
+    let issue = null;
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { ...apiHeaders(token), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: params.get('title'), body, labels: [label] }),
+        credentials: 'omit',
+        signal: AbortSignal.timeout(15000)
+      });
+      if (response.status === 401) throw apiError('rejected');
+      if (response.status === 403 || response.status === 404) throw apiError('forbidden');
+      if (response.ok) issue = await response.json();
+    } catch (failure) {
+      if (failure.code) throw failure;
+    }
+    // No confirmed reply: the request may or may not have created the issue.
+    issue ??= await findRecent(body, token);
+    if (!issue) throw apiError('unknown');
+    const url = issueUrl(issue.number);
+    if (!url) throw apiError('unknown');
+    if (issue.user?.id !== ownerId) throw apiError('wrong-account', { url, login: issue.user?.login });
+    // GitHub drops labels it is not allowed to set, and the dashboard reads only labeled issues.
+    if (!issue.labels?.some(tag => tag.name === label)) {
+      const labeled = await fetch(endpoint + '/' + issue.number + '/labels', {
+        method: 'POST',
+        headers: { ...apiHeaders(token), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ labels: [label] }),
+        credentials: 'omit',
+        signal: AbortSignal.timeout(15000)
+      }).catch(() => null);
+      if (!labeled?.ok) {
+        // The label may have been applied even if the reply was lost, so read the issue back.
+        const current = await fetch(endpoint + '/' + issue.number, {
+          headers: apiHeaders(token), credentials: 'omit', signal: AbortSignal.timeout(12000)
+        }).then(response => response.ok ? response.json() : null).catch(() => null);
+        if (!current) throw apiError('label-unknown', { url, number: issue.number });
+        if (!current.labels?.some(tag => tag.name === label)) throw apiError('label', { url, number: issue.number });
+      }
+    }
+    return { number: issue.number, url };
+  }
+
+  return { checkToken, compose, entryScopes, fields, label, load, project, publish, twdCents, valid };
 })();
