@@ -171,3 +171,9 @@ On the Jan 23 8 AM "Leave the hotel" entry, replace the route note with "Ride th
 Owner is the main session using ivyjoycedegracia-pixel. Integration base is 2872a5e79e1e599f4269687684b15a90c6b21182. Candidate is feature/remove-checklist-tab. Next checkpoint is browser verification and fresh GPT-6.1 Sol high review.
 
 The user asked to remove the Checklist tab. The dashboard shows only Expenses and Daily itinerary, in a two-column tab bar. Remove the checklist panel, its stylesheet and script, and the README link. An old #checklist link opens Expenses. Keep checklist/Code.gs and the Apps Script deployment with its stored tasks; disabling that deployment needs the owner's Google account and is outside this change. Preserve Expenses, the itinerary, shared edits and keyboard tab switching. Reverting the PR restores the tab.
+
+## Private Yangmingshan and North Coast tour on January 25
+
+Owner is the main session using ivyjoycedegracia-pixel. Integration base is 1a4def0e2cdc8dca0182c83e64662369d10ea9a4. Candidate is feature/private-north-coast-tour. Next checkpoint is fresh GPT-6.1 Sol high review.
+
+Show the Jan 25 card as the private Yangmingshan with North Coast tour from the user's flyer: 10 AM to 8 PM, maximum 8 travellers, pick-up and drop-off at Ximen Station Exit 6, entrance fees and meals not included. Stops in order: Qingtiangang Grassland, Tiaoshi Bus Stop, Yehliu Geopark (NT$120 entrance), lunch at Jiufen Old Street, Shifen Lantern (NT$200 to 250 per lantern) and Jiufen Old Street. Keep the Yehliu photo and every other card. The matching expense row was updated through the owner-authored edit trail in issue #62. Reverting the PR restores the previous card.
