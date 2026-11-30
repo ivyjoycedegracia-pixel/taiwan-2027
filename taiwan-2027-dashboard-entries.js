@@ -455,7 +455,14 @@ const budgetEntries = (() => {
         credentials: 'omit',
         signal: AbortSignal.timeout(15000)
       }).catch(() => null);
-      if (!labeled?.ok) throw apiError('label', { url, number: issue.number });
+      if (!labeled?.ok) {
+        // The label may have been applied even if the reply was lost, so read the issue back.
+        const current = await fetch(endpoint + '/' + issue.number, {
+          headers: apiHeaders(token), credentials: 'omit', signal: AbortSignal.timeout(12000)
+        }).then(response => response.ok ? response.json() : null).catch(() => null);
+        if (!current) throw apiError('label-unknown', { url, number: issue.number });
+        if (!current.labels?.some(tag => tag.name === label)) throw apiError('label', { url, number: issue.number });
+      }
     }
     return { number: issue.number, url };
   }
