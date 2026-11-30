@@ -360,13 +360,15 @@ const budgetEntries = (() => {
       trail,
       tables: tables.map(table => {
         const original = workbook.get(table.id);
-        const extra = additions.filter(record => record.groups.includes(table.id))
-          .map(record => groupValues(record, table.id));
+        const added = additions.filter(record => record.groups.includes(table.id));
+        const extra = added.map(record => groupValues(record, table.id));
         const adjustment = original.reduce((sum, row) => sum + (row.values[4] ?? 0) - (row.original[4] ?? 0), 0);
         const additionalCost = extra.reduce((sum, values) => sum + (values[4] ?? 0), 0);
         return {
           ...table,
           rows: [...original.map(row => row.values), ...extra],
+          // Record IDs line up with rows so a page can open the editor for a row.
+          ids: [...original.map(row => row.id), ...added.map(record => record.id)],
           total: table.total + adjustment + additionalCost
         };
       })
