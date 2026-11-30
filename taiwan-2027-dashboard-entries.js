@@ -295,10 +295,20 @@ const budgetEntries = (() => {
         additions.push(newRecord);
         directory.set(id, newRecord);
       } else {
+        // A five-field edit says nothing about payments, so keep each tab's recorded payment.
+        const legacy = change.values.length === legacyFieldCount;
+        const payments = legacy && !record.original
+          ? change.groups.map(group => [group, fields(groupValues(record, group)).slice(legacyFieldCount)])
+          : [];
         record.values = toRow(values, record.original?.[5]);
         if (!record.original) {
           record.groups = change.groups;
           record.groupValues.clear();
+          for (const [group, paid] of payments) {
+            if (paid.some((value, index) => value !== values[legacyFieldCount + index])) {
+              record.groupValues.set(group, toRow([...values.slice(0, legacyFieldCount), ...paid]));
+            }
+          }
         }
       }
     }
