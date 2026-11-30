@@ -153,3 +153,9 @@ Owner is the main session using ivyjoycedegracia-pixel. Integration base is 0747
 The user chose to replace every day card with their revised 12-day plan, including the new group tour dates and one Taichung night. Jan 21 adds an evening Longshan Temple visit. Jan 22 is the Taipei day tour, ordered west to east and ending at Taipei 101 and Ichiran. Jan 23 is a full Leofoo Village day. Jan 24 is Taipei Zoo, Maokong Gondola, Taipei Children's Amusement Park and Shilin Night Market. North Coast moves to Jan 25, Snow Mountain with Mala Hotpot to Jan 26, Beitou and Yangmingshan to Jan 27, Taichung and Monster Village to Jan 28, Alishan with an evening HSR return to Jan 29, Wulai to Jan 30, and Capybara Knight, Dihua Street and shopping to Jan 31. Zhang Mei Ama Farm, Gloria Outlets, the Jan 31 Taipei city day and the second Taichung night are removed from the itinerary.
 
 Preserve both flights, the Easy Card errand, the existing tour stop lists and photos on their new dates, the predeparture list, Expenses and Checklist. Expense rows are workbook data and are unchanged, including the two-night Taichung hotel row. Verify 12 cards, dates and weekdays, phone and desktop card bounds and the public itinerary link. Reverting the PR restores the previous day cards.
+
+## Easy Card reminder before Longshan Temple
+
+Owner is the main session using ivyjoycedegracia-pixel. Integration base is e4237b008d698cf6cebdc872f3d4e42f2e80cf2c. Candidate is feature/easy-card-reminder. Next checkpoint is fresh GPT-6.1 Sol high review.
+
+Remove the timed 5:45 PM Easy Card item from Jan 21. Show "Reminder: buy Easy Card and load 1000 before going." on the 6 PM Longshan Temple entry. Preserve the other Jan 21 items, the other day cards, Expenses and Checklist. Verify the Jan 21 card at phone width. Reverting the PR restores the timed item.
