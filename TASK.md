@@ -197,3 +197,9 @@ Records gain two optional fields after Per person. Earlier five-field records st
 Owner is the main session using ivyjoycedegracia-pixel. Integration base is f12200486883f321e248c2e52030b127f1ed62b9. Candidate is feature/private-alishan-tour. Next checkpoint is fresh GPT-6.1 Sol high review.
 
 Show the Jan 29 Alishan activity as a private tour by Taiwan Travel Made Easy with pick-up and drop-off in Taichung, keeping the 8 AM to 7 PM time, the morning check-out and the evening HSR. The matching expense row (NT$10,000 private tour, Taiwan Travel Made Easy) was updated through the owner-authored edit trail in issue #74. Reverting the PR restores the previous wording.
+
+## Return the pocket WiFi on February 1
+
+Owner is the main session using ivyjoycedegracia-pixel. Integration base is 58a34f5844bb244fcb786bb6391c440c26de58b4. Candidate is feature/return-pocket-wifi. Next checkpoint is fresh GPT-6.1 Sol high review.
+
+Add a step to the Feb 1 card between leaving for the airport and the 6:55 AM flight: return the 2 pocket WiFi units at Taoyuan Terminal 2 before immigration, with a note to check counter hours or the drop box because the return is early. Preserve the other Feb 1 items and every other card. Reverting the PR removes the step.
