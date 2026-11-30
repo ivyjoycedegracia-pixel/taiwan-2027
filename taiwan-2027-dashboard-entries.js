@@ -176,6 +176,22 @@ const budgetEntries = (() => {
     return record.groupValues?.get(group) ?? record.values;
   }
 
+  // Payments belong to a tab. Keep a removed tab's payment so it returns if the tab is added back.
+  function rememberPayment(record, group) {
+    record.removedPayments ??= new Map();
+    record.removedPayments.set(group, fields(groupValues(record, group)).slice(legacyFieldCount));
+  }
+
+  function priorPayment(record, group) {
+    return record.groups.includes(group)
+      ? fields(groupValues(record, group)).slice(legacyFieldCount)
+      : record.removedPayments?.get(group) ?? null;
+  }
+
+  function withPayment(values, paid) {
+    return paid ? [...values.slice(0, legacyFieldCount), ...paid] : values;
+  }
+
   function entryScopes(directory, record) {
     if (!record) return [];
     if (record.original) {
@@ -232,11 +248,17 @@ const budgetEntries = (() => {
         after: { values, groups: membership.after }
       });
       if (status === 'Published') {
+        const setsPayment = change.columns.some(column => column >= legacyFieldCount);
         for (const group of membership.after) {
-          if (!first.groups.includes(group)) first.groupValues.set(group, toRow(values));
+          if (first.groups.includes(group)) continue;
+          // A tab added without payment fields starts unpaid rather than copying another tab's payment.
+          const paid = setsPayment ? null : first.removedPayments?.get(group) ?? [null, null];
+          first.groupValues.set(group, toRow(withPayment(values, paid)));
         }
         for (const group of first.groups) {
-          if (!membership.after.includes(group)) first.groupValues.delete(group);
+          if (membership.after.includes(group)) continue;
+          rememberPayment(first, group);
+          first.groupValues.delete(group);
         }
         first.groups = membership.after;
       }
@@ -298,15 +320,20 @@ const budgetEntries = (() => {
         // A five-field edit says nothing about payments, so keep each tab's recorded payment.
         const legacy = change.values.length === legacyFieldCount;
         const payments = legacy && !record.original
-          ? change.groups.map(group => [group, fields(groupValues(record, group)).slice(legacyFieldCount)])
+          ? change.groups.map(group => [group, priorPayment(record, group)])
           : [];
+        if (!record.original) {
+          for (const group of record.groups) {
+            if (!change.groups.includes(group)) rememberPayment(record, group);
+          }
+        }
         record.values = toRow(values, record.original?.[5]);
         if (!record.original) {
           record.groups = change.groups;
           record.groupValues.clear();
           for (const [group, paid] of payments) {
-            if (paid.some((value, index) => value !== values[legacyFieldCount + index])) {
-              record.groupValues.set(group, toRow([...values.slice(0, legacyFieldCount), ...paid]));
+            if (paid && paid.some((value, index) => value !== values[legacyFieldCount + index])) {
+              record.groupValues.set(group, toRow(withPayment(values, paid)));
             }
           }
         }

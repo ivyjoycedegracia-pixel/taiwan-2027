@@ -1085,7 +1085,7 @@
           const sign = direction === 'ascending' ? 1 : -1;
           const sortValue = row => sortColumn === '4' && row === continuation
             ? fare.values[4]
-            : row.values[valueIndex[sortColumn]];
+            : row.values[valueIndex[sortColumn]] ?? null;
           displayed.sort((a, b) => compareCells(sortValue(a), sortValue(b), sign));
         }
 
