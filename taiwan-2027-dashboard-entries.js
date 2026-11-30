@@ -420,7 +420,10 @@ const budgetEntries = (() => {
 
   async function publish(change, name, token) {
     const params = compose(change, name).searchParams;
-    const body = params.get('body');
+    // A unique attempt marker after the record lines (decode reads only the first five) lets an
+    // unconfirmed save be matched to this attempt and never to an older identical record.
+    const attempt = crypto.randomUUID?.() ?? String(Date.now()) + Math.random().toString(36).slice(2);
+    const body = params.get('body') + '\n<!-- save-attempt:' + attempt + ' -->';
     const endpoint = 'https://api.github.com/repos/' + repository + '/issues';
     let issue = null;
     try {
