@@ -191,3 +191,9 @@ Owner is the main session using ivyjoycedegracia-pixel. Integration base is 3163
 The user asked for Paid by and Actual payment columns on Expenses. Actual payment is a per-person peso amount, matching the Per person column. Each group summary shows Paid so far, the sum of actual payments, and Still to pay, the total per person minus the budgeted amounts of rows that have an actual payment. Both fields are optional, editable per tab in the admin editor, and recorded through the existing owner-authored edit trail.
 
 Records gain two optional fields after Per person. Earlier five-field records stay valid, and a later edit that omits the new fields keeps any recorded payment. Table rows keep the workbook note at index 5, so the new values sit at 6 and 7; the NT dollar conversion keeps them. On phones the two columns become labelled lines under the details, like Total / offer and Where to buy. Both columns sort and appear in the compact sort menu. Preserve totals, filters, the shared Wulai fare, the itinerary and existing records. Reverting the PR hides the columns; any payment records remain in the trail and older clients ignore them.
+
+## Private Alishan tour on January 29
+
+Owner is the main session using ivyjoycedegracia-pixel. Integration base is f12200486883f321e248c2e52030b127f1ed62b9. Candidate is feature/private-alishan-tour. Next checkpoint is fresh GPT-6.1 Sol high review.
+
+Show the Jan 29 Alishan activity as a private tour by Taiwan Travel Made Easy with pick-up and drop-off in Taichung, keeping the 8 AM to 7 PM time, the morning check-out and the evening HSR. The matching expense row (NT$10,000 private tour, Taiwan Travel Made Easy) was updated through the owner-authored edit trail in issue #74. Reverting the PR restores the previous wording.
