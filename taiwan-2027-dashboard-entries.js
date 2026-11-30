@@ -25,16 +25,35 @@ const budgetEntries = (() => {
     return Number.isSafeInteger(cents) && cents > 0 ? cents : null;
   }
 
+  // Editable fields: Item, Details, Total / offer, Where to buy, Per person, Paid by, Actual payment.
+  // Records written before Paid by and Actual payment existed carry only the first five.
   const fieldChecks = [
     value => textField(value, 100),
     value => textField(value, 400),
     value => amount(value) || textField(value, 100),
     value => textField(value, 70),
+    value => value === null || amount(value),
+    value => textField(value, 80),
     value => value === null || amount(value)
   ];
+  const legacyFieldCount = 5;
+
+  // Table rows keep the workbook note at index 5, so Paid by and Actual payment sit at 6 and 7.
+  function fields(row) {
+    return [...row.slice(0, 5), row[6] ?? null, row[7] ?? null];
+  }
+
+  function toRow(values, note = null) {
+    return [...values.slice(0, 5), note ?? null, values[5] ?? null, values[6] ?? null];
+  }
+
+  function completeFields(values, current) {
+    return values.length === fieldChecks.length ? values.slice() : [...values, ...(current ?? fields([])).slice(legacyFieldCount)];
+  }
 
   function validSnapshot(snapshot) {
-    if (!snapshot || !Array.isArray(snapshot.values) || snapshot.values.length !== 5 ||
+    if (!snapshot || !Array.isArray(snapshot.values) ||
+        ![legacyFieldCount, fieldChecks.length].includes(snapshot.values.length) ||
         !Array.isArray(snapshot.groups) || snapshot.groups.length === 0 ||
         snapshot.groups.length > groups.size || !snapshot.groups.every(group => groups.has(group))) return false;
 
@@ -75,9 +94,12 @@ const budgetEntries = (() => {
     if (!validSnapshot(change)) return false;
     const [item, details] = change.values;
     if (change.action === 'add') return Boolean(item);
+    // The admin no longer writes single "edit" records; payments are recorded with edit-scope.
+    // Accept only their original five-field form so payments always change through a tab-aware record.
     return change.action === 'edit' && (item || details) &&
+      change.values.length === legacyFieldCount &&
       typeof change.target === 'string' && change.target.length <= 550 &&
-      (change.before === undefined || validSnapshot(change.before));
+      (change.before === undefined || validSnapshot(change.before) && change.before.values.length === legacyFieldCount);
   }
 
   function decode(issue) {
@@ -157,6 +179,24 @@ const budgetEntries = (() => {
     return record.groupValues?.get(group) ?? record.values;
   }
 
+  // Payments belong to a tab. Keep a removed tab's payment so it returns if the tab is added back.
+  function rememberPayment(record, group) {
+    record.removedPayments ??= new Map();
+    record.removedPayments.set(group, fields(groupValues(record, group)).slice(legacyFieldCount));
+  }
+
+  // A tab keeps its own payment. A tab joining an entry gets back the payment it had before
+  // it was removed, or starts unpaid; it never copies another tab's payment.
+  function priorPayment(record, group) {
+    return record.groups.includes(group)
+      ? fields(groupValues(record, group)).slice(legacyFieldCount)
+      : record.removedPayments?.get(group) ?? [null, null];
+  }
+
+  function withPayment(values, paid) {
+    return [...values.slice(0, legacyFieldCount), ...paid];
+  }
+
   function entryScopes(directory, record) {
     if (!record) return [];
     if (record.original) {
@@ -175,7 +215,7 @@ const budgetEntries = (() => {
     const { membership } = change;
     const rows = change.targets.map(target => {
       const record = directory.get(target.id);
-      const after = record ? groupValues(record, target.group).slice(0, 5) : Array(5).fill(null);
+      const after = record ? fields(groupValues(record, target.group)) : Array(fieldChecks.length).fill(null);
       const before = after.slice();
       change.columns.forEach((column, index) => {
         before[column] = target.before[index];
@@ -201,8 +241,8 @@ const budgetEntries = (() => {
         });
       }
       if (status === 'Published') {
-        if (record.original) record.values = [...after, record.original[5]];
-        else record.groupValues.set(target.group, [...after, null]);
+        if (record.original) record.values = toRow(after, record.original[5]);
+        else record.groupValues.set(target.group, toRow(after));
       }
     }
     if (membership) {
@@ -214,10 +254,18 @@ const budgetEntries = (() => {
       });
       if (status === 'Published') {
         for (const group of membership.after) {
-          if (!first.groups.includes(group)) first.groupValues.set(group, [...values, null]);
+          if (first.groups.includes(group)) continue;
+          const joined = withPayment(values, priorPayment(first, group));
+          // Payment fields changed in this same edit apply to the joining tab too.
+          change.columns.forEach((column, index) => {
+            if (column >= legacyFieldCount) joined[column] = change.values[index];
+          });
+          first.groupValues.set(group, toRow(joined));
         }
         for (const group of first.groups) {
-          if (!membership.after.includes(group)) first.groupValues.delete(group);
+          if (membership.after.includes(group)) continue;
+          rememberPayment(first, group);
+          first.groupValues.delete(group);
         }
         first.groups = membership.after;
       }
@@ -260,26 +308,49 @@ const budgetEntries = (() => {
       if (change.state === 'closed') status = 'Withdrawn';
       else if (!isAdd && !canEdit) status = 'Not applied';
 
-      const values = change.values.slice();
+      // An edit for one tab reads that tab's values, which may carry its own payment.
+      const current = record && fields(change.groups.length === 1 && record.groups.includes(change.groups[0])
+        ? groupValues(record, change.groups[0])
+        : record.values);
+      const values = completeFields(change.values, current);
       if (record?.sharedFare) values[4] = null;
       if (history) {
-        const earlier = record ? { values: record.values.slice(0, 5), groups: record.groups } : null;
+        const earlier = record ? { values: current, groups: record.groups } : null;
+        // A five-field snapshot predates payments, so show the payment as it stood, not as blank.
+        const before = change.before
+          ? { ...change.before, values: completeFields(change.before.values, earlier?.values) }
+          : earlier;
         trail.push({
-          id, change, status, before: change.before ?? earlier,
+          id, change, status, before,
           after: { values, groups: change.groups }
         });
       }
 
       if (status !== 'Published') continue;
       if (isAdd) {
-        const newRecord = { id, values: [...values, null], groups: change.groups, groupValues: new Map() };
+        const newRecord = { id, values: toRow(values), groups: change.groups, groupValues: new Map() };
         additions.push(newRecord);
         directory.set(id, newRecord);
       } else {
-        record.values = [...values, record.original?.[5] ?? null];
+        // A five-field edit says nothing about payments, so keep each tab's recorded payment.
+        const legacy = change.values.length === legacyFieldCount;
+        const payments = legacy && !record.original
+          ? change.groups.map(group => [group, priorPayment(record, group)])
+          : [];
+        if (!record.original) {
+          for (const group of record.groups) {
+            if (!change.groups.includes(group)) rememberPayment(record, group);
+          }
+        }
+        record.values = toRow(values, record.original?.[5]);
         if (!record.original) {
           record.groups = change.groups;
           record.groupValues.clear();
+          for (const [group, paid] of payments) {
+            if (paid.some((value, index) => value !== values[legacyFieldCount + index])) {
+              record.groupValues.set(group, toRow(withPayment(values, paid)));
+            }
+          }
         }
       }
     }
@@ -302,5 +373,5 @@ const budgetEntries = (() => {
     };
   }
 
-  return { compose, entryScopes, load, project, twdCents, valid };
+  return { compose, entryScopes, fields, load, project, twdCents, valid };
 })();

@@ -183,3 +183,11 @@ Show the Jan 25 card as the private Yangmingshan with North Coast tour from the 
 Owner is the main session using ivyjoycedegracia-pixel. Integration base is 5cfec2b1ea3e70da8a2023ec7eb1ed90c3a7a514. Candidate is feature/private-nantou-tour. Next checkpoint is fresh GPT-6.1 Sol high review.
 
 Show the Jan 26 Snow Mountain card as the private Nantou tour from the user's flyer: 6:30 AM to 6:30 PM, maximum 8 travellers, pick-up and drop-off at Ximen Station Exit 6, entrance fees and meals not included. Stops in order with stays: Old England (30 minutes), Qingjing Farm (1 hour, NT$270 adult or NT$130 kids and seniors), lunch, Hehuanshan (40 minutes) and Swiss Garden (40 minutes, NT$120). Keep the photo, the Mala Hotpot dinner and every other card. The matching expense row was updated through the owner-authored edit trail in issue #64. Reverting the PR restores the previous card.
+
+## Paid by and Actual payment on Expenses
+
+Owner is the main session using ivyjoycedegracia-pixel. Integration base is 316358d2a76c1ef6527f04c52dbba4c1d2e2a87b. Candidate is feature/expense-paid-by-actual. Next checkpoint is fresh GPT-6.1 Sol high review.
+
+The user asked for Paid by and Actual payment columns on Expenses. Actual payment is a per-person peso amount, matching the Per person column. Each group summary shows Paid so far, the sum of actual payments, and Still to pay, the total per person minus the budgeted amounts of rows that have an actual payment. Both fields are optional, editable per tab in the admin editor, and recorded through the existing owner-authored edit trail.
+
+Records gain two optional fields after Per person. Earlier five-field records stay valid, and a later edit that omits the new fields keeps any recorded payment. Table rows keep the workbook note at index 5, so the new values sit at 6 and 7; the NT dollar conversion keeps them. On phones the two columns become labelled lines under the details, like Total / offer and Where to buy. Both columns sort and appear in the compact sort menu. Preserve totals, filters, the shared Wulai fare, the itinerary and existing records. Reverting the PR hides the columns; any payment records remain in the trail and older clients ignore them.
