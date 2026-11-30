@@ -221,3 +221,9 @@ The user changed Taichung lodging to 1 night in 2 quadruple rooms at Hotel Hespe
 Owner is the main session using ivyjoycedegracia-pixel. Integration base is 4611979aff4a55519fd293bd3faec2e5f25b0b40. Candidate is fix/consolidate-easy-card. Next checkpoint is fresh GPT-6.1 Sol high review.
 
 The user asked for one Easy Card row: NT$100 for the card plus NT$1,000 load, bought at a convenience store. Issue #81 changed the Easycard row in 7 pax Regular and Senior to NT$1,100 and ₱2,126 per person (₱1.9322 per NT$1, rounded up). Edit records cannot remove workbook rows, so remove the "Easy Card additional Load" row from the Regular and Senior workbook snapshots and subtract its original ₱1,200 from each cached total, so the projected total drops by the row's current ₱1,980. The archived 5 pax table is unchanged. Earlier records that targeted the removed row (#8, #9, #69, #70) are withdrawn as superseded. Reverting the PR restores the row.
+
+## Rename the Expenses amount columns
+
+Owner is the main session using ivyjoycedegracia-pixel. Integration base is 542f0912a2668168c96122a6a81c5efbb51a13ea. Candidate is feature/rename-amount-columns. Next checkpoint is fresh GPT-6.1 Sol high review.
+
+Rename the Expenses column "Per person" to "Estimated amount" and "Actual payment" to "Actual amount", including the phone label, the sort menu (built from the headers), the admin form labels, the edit-trail field names and the admin guidance. Values, totals, summary wording and stored records are unchanged. Reverting the PR restores the old labels.

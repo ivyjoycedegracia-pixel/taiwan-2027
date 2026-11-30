@@ -935,9 +935,9 @@
               <th scope="col">Details</th>
               <th scope="col" class="quote">Total / offer</th>
               <th scope="col" class="purchase">Where to buy</th>
-              <th scope="col" class="cost">Per person</th>
+              <th scope="col" class="cost">Estimated amount</th>
               <th scope="col" class="paid-by">Paid by</th>
-              <th scope="col" class="actual">Actual payment</th>
+              <th scope="col" class="actual">Actual amount</th>
             </tr>
           </thead>
           <tbody></tbody>
@@ -1008,7 +1008,7 @@
       if (quote != null) detail.append(element('span', 'Total / offer: ' + formatValue(quote), 'mobile-meta'));
       if (purchase != null) detail.append(element('span', 'Where to buy: ' + purchase, 'mobile-meta'));
       if (paidBy != null) detail.append(element('span', 'Paid by: ' + paidBy, 'mobile-meta'));
-      if (actual != null) detail.append(element('span', 'Actual payment: ' + formatValue(actual), 'mobile-meta'));
+      if (actual != null) detail.append(element('span', 'Actual amount: ' + formatValue(actual), 'mobile-meta'));
       if (note) detail.append(element('span', note, 'row-note'));
       if (conversion) {
         const source = element('a', 'Frankfurter');
@@ -1052,7 +1052,7 @@
       const subtotalAmount = subtotal.querySelector('.amount');
       const body = panel.querySelector('tbody');
       let rows, fare, continuation, fareCell, sharedCell, sharedNext;
-      // Row arrays keep the workbook note at index 5, after Per person.
+      // Row arrays keep the workbook note at index 5, after Estimated amount.
       const valueIndex = [0, 1, 2, 3, 4, 6, 7];
 
       let sortColumn = '';
