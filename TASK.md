@@ -135,3 +135,13 @@ The user confirmed a short outdoor stop at the Chiang Kai-shek Memorial Hall gro
 Verify the itinerary order and published day card. The official memorial grounds open at 5 AM, the interior opens at 9 AM, and Taipei Zoo posts 4 PM as last entry. Farm time and road travel are planning targets. Reverting the PR restores the original January 24 day card.
 
 Source checks confirmed exactly one day card changed and the new stops appear in the confirmed order. Browser renders at 375 and 1100 pixels verified the new times and card bounds, the January 22 and 23 amusement parks and the January 31 free day.
+
+## January 31 Taipei city day
+
+Owner is the main session using ivyjoycedegracia-pixel. Integration base is 243e2697ff7dddecc683d393955314b4b45ce4b5. Candidate is feature/zhongshan-taipei-city-day. Next checkpoint is focused verification and fresh GPT-6.1 Sol high review.
+
+The user chose January 31 with a morning HSR trip. Start around 7 AM from the Taichung hotel and take an early train to Taipei. Plan luggage drop in Ximending, then visit Zhongshan Park at Sun Yat-sen Memorial Hall, Chiang Kai-shek Memorial Hall, Taipei City Hall and Taipei 101 in that order. Add lunch on Yongkang Street and an optional 44 South Village stop near Taipei 101. Show sightseeing times as planning targets and leave the exact HSR departure pending.
+
+Move the Taipei 101 visit from January 23 and the memorial visit from January 24. Keep Leofoo Village, Gloria Outlets and Ichiran on January 23. Keep the original January 24 van departure and go directly to the Yilan farm. Preserve the remaining nine day cards and the checklist and expense features. Verify the public itinerary and mobile and desktop card bounds. Reverting the PR restores the previous three day cards.
+
+The Sun Yat-sen Memorial Hall operator lists the Zhongshan Park grounds as open during hall renovations. The Chiang Kai-shek Memorial Hall and Taipei 101 operators list opening times compatible with the proposed visits. Source checks confirmed only January 23, 24 and 31 changed. Browser renders at 375 and 1100 pixels verified the city-day order, revised cards and early travel text.
