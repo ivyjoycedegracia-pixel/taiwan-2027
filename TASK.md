@@ -115,3 +115,13 @@ Provide a Sort by menu for Done, To do, Due date, Details, POC, Payment by, Amou
 Verify all fields, date and amount ordering, blank and tied values, active header state, original order, edit and refresh behavior, mobile bounds and the public checklist. Reverting the PR restores the prior display order.
 
 Browser fixtures at 375 and 1100 pixels passed both directions for all eight fields. They covered numerical amounts within currencies, calendar dates, blank values, stable ties, the active header, restoring checklist order and keeping the sort after refreshing, editing a due date or completing a task. The sort itself sent no writes. Keyboard focus followed edited or completed rows after reordering.
+
+## Keep Old Taipei and visit both amusement parks
+
+Owner is the main session using ivyjoycedegracia-pixel. Integration base is 8ba7e931ce25a1d721fc41bc9664204f1a7b6b0d. Candidate is feature/taiwan-theme-parks. Next checkpoint is focused verification and fresh GPT-6.1 Sol high review.
+
+The user confirmed both amusement parks and the Old Taipei route. January 22 starts at Taipei Children's Amusement Park and then keeps Longshan Temple, Bopiliao, Dihua Street, Dadaocheng and The Red House after lunch. January 23 starts at Leofoo Village before late-afternoon Gloria Outlets, evening Taipei 101 and Ichiran dinner. The January 23 timing assumes a car transfer from Leofoo Village to Gloria Outlets.
+
+Verify the order and timing on both day cards. Preserve the other ten dates, including the January 31 free day and train, and preserve Expenses and Checklist. Verify the public itinerary deep link. Reverting the PR restores the previous two day cards.
+
+Candidate checks verified that only January 22 and 23 changed, all previously planned stops on those dates remain, both added parks link to the operators' hours, and January 31 still has only the return train. Browser renders at 375 and 1100 pixels confirmed the two cards and longer bilingual headings fit.
