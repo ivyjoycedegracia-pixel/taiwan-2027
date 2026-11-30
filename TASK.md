@@ -125,3 +125,13 @@ The user confirmed both amusement parks and the Old Taipei route. January 22 sta
 Verify the order and timing on both day cards. Preserve the other ten dates, including the January 31 free day and train, and preserve Expenses and Checklist. Verify the public itinerary deep link. Reverting the PR restores the previous two day cards.
 
 Candidate checks verified that only January 22 and 23 changed, all previously planned stops on those dates remain, both added parks link to the operators' hours, and January 31 still has only the return train. Browser renders at 375 and 1100 pixels confirmed the two cards and longer bilingual headings fit.
+
+## Visit Zhang Mei Ama Farm instead of Capybara Knight
+
+Owner is the main session using ivyjoycedegracia-pixel. Integration base is 01fc3180b870f259b0b396ef4cb0a01c1967d38f. Candidate is feature/zhang-mei-ama-farm. Next checkpoint is focused verification and fresh GPT-6.1 Sol high review.
+
+The user confirmed a short outdoor stop at the Chiang Kai-shek Memorial Hall grounds on January 24, followed by Zhang Mei Ama Farm in Sanxing, Yilan, by private van in place of Capybara Knight. Lunch is in Yilan. Keep Taipei Zoo, Maokong Gondola and Ningxia Night Market in that order later in the day. Show approximate arrival times where the drive affects timing. Use the zoo entrance gondola station. Preserve the other eleven days, both expense views and the checklist.
+
+Verify the itinerary order and published day card. The official memorial grounds open at 5 AM, the interior opens at 9 AM, and Taipei Zoo posts 4 PM as last entry. Farm time and road travel are planning targets. Reverting the PR restores the original January 24 day card.
+
+Source checks confirmed exactly one day card changed and the new stops appear in the confirmed order. Browser renders at 375 and 1100 pixels verified the new times and card bounds, the January 22 and 23 amusement parks and the January 31 free day.
