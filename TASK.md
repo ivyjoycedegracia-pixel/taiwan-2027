@@ -203,3 +203,9 @@ Show the Jan 29 Alishan activity as a private tour by Taiwan Travel Made Easy wi
 Owner is the main session using ivyjoycedegracia-pixel. Integration base is 58a34f5844bb244fcb786bb6391c440c26de58b4. Candidate is feature/return-pocket-wifi. Next checkpoint is fresh GPT-6.1 Sol high review.
 
 Add a step to the Feb 1 card between leaving for the airport and the 6:55 AM flight: return the 2 pocket WiFi units at Taoyuan Terminal 2 before immigration, with a note to check counter hours or the drop box because the return is early. Preserve the other Feb 1 items and every other card. Reverting the PR removes the step.
+
+## Claim the pocket WiFi on January 21
+
+Owner is the main session using ivyjoycedegracia-pixel. Integration base is b4ed6301a1595f0c5e4dbfdc58dbaf7d71373841. Candidate is feature/claim-pocket-wifi. Next checkpoint is fresh GPT-6.1 Sol high review.
+
+Add a step to the Jan 21 card right after the 2 PM Taiwan Immigration: claim the 2 pocket WiFi units at Taoyuan Terminal 2, with a reminder to ask how to return them before the 6:55 AM flight on Feb 1. Preserve the other Jan 21 items and every other card. Reverting the PR removes the step.
