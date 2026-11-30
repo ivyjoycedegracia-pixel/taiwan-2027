@@ -94,9 +94,12 @@ const budgetEntries = (() => {
     if (!validSnapshot(change)) return false;
     const [item, details] = change.values;
     if (change.action === 'add') return Boolean(item);
+    // The admin no longer writes single "edit" records; payments are recorded with edit-scope.
+    // Accept only their original five-field form so payments always change through a tab-aware record.
     return change.action === 'edit' && (item || details) &&
+      change.values.length === legacyFieldCount &&
       typeof change.target === 'string' && change.target.length <= 550 &&
-      (change.before === undefined || validSnapshot(change.before));
+      (change.before === undefined || validSnapshot(change.before) && change.before.values.length === legacyFieldCount);
   }
 
   function decode(issue) {
