@@ -305,10 +305,14 @@ const budgetEntries = (() => {
       if (change.state === 'closed') status = 'Withdrawn';
       else if (!isAdd && !canEdit) status = 'Not applied';
 
-      const values = completeFields(change.values, record && fields(record.values));
+      // An edit for one tab reads that tab's values, which may carry its own payment.
+      const current = record && fields(change.groups.length === 1 && record.groups.includes(change.groups[0])
+        ? groupValues(record, change.groups[0])
+        : record.values);
+      const values = completeFields(change.values, current);
       if (record?.sharedFare) values[4] = null;
       if (history) {
-        const earlier = record ? { values: fields(record.values), groups: record.groups } : null;
+        const earlier = record ? { values: current, groups: record.groups } : null;
         // A five-field snapshot predates payments, so show the payment as it stood, not as blank.
         const before = change.before
           ? { ...change.before, values: completeFields(change.before.values, earlier?.values) }
