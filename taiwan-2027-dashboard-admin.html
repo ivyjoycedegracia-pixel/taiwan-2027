@@ -151,6 +151,14 @@
       <label>Per person in PHP <span>(optional)</span>
         <input id="entry-cost" type="number" min="0" step="any" inputmode="decimal">
       </label>
+      <div class="pair">
+        <label>Paid by <span>(optional)</span>
+          <input id="entry-paid-by" maxlength="80">
+        </label>
+        <label>Actual payment per person in PHP <span>(optional)</span>
+          <input id="entry-actual" type="number" min="0" step="any" inputmode="decimal">
+        </label>
+      </div>
       <fieldset id="entry-groups-fieldset">
         <legend>Apply to</legend>
         <div id="entry-groups">
@@ -168,7 +176,7 @@
     <p id="admin-status" class="status" role="status"></p>
   </main>
 
-  <script src="taiwan-2027-dashboard-entries.js?v=5"></script>
+  <script src="taiwan-2027-dashboard-entries.js?v=6"></script>
   <script>
     const form = document.querySelector('#entry-form');
     const editEntry = document.querySelector('#edit-entry');
@@ -191,7 +199,9 @@
     const quote = document.querySelector('#entry-quote');
     const source = document.querySelector('#entry-source');
     const cost = document.querySelector('#entry-cost');
-    const entryFields = [item, details, quote, source, cost];
+    const paidBy = document.querySelector('#entry-paid-by');
+    const actual = document.querySelector('#entry-actual');
+    const entryFields = [item, details, quote, source, cost, paidBy, actual];
     const heading = document.querySelector('#form-heading');
     const submitEntry = form.querySelector('button[type=submit]');
     const trailCount = document.querySelector('#trail-count');
@@ -200,7 +210,7 @@
     const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
     const money = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' });
     const groupNames = new Map();
-    const fieldNames = ['Item', 'Details', 'Total / offer', 'Where to buy', 'Per person', 'Apply to'];
+    const fieldNames = ['Item', 'Details', 'Total / offer', 'Where to buy', 'Per person', 'Paid by', 'Actual payment', 'Apply to'];
     const entries = new Map();
     let trail = null;
     let editing = null;
@@ -215,7 +225,9 @@
     }
 
     function snapshotFields(snapshot) {
-      return [...snapshot.values, snapshot.groups.map(group => groupNames.get(group)).join(', ')];
+      // Older records have five fields; Paid by and Actual payment were blank then.
+      const values = Array.from({ length: entryFields.length }, (_, index) => snapshot.values[index] ?? null);
+      return [...values, snapshot.groups.map(group => groupNames.get(group)).join(', ')];
     }
 
     function trailValue(label, value) {
@@ -290,7 +302,8 @@
       const targets = selectedScopes();
       const next = targets.find(row => row === editing) ?? targets[0] ?? editing;
       if (next !== editing) {
-        entryFields.forEach((field, index) => { field.value = next?.values[index] ?? ''; });
+        const values = next ? budgetEntries.fields(next.values) : [];
+        entryFields.forEach((field, index) => { field.value = values[index] ?? ''; });
         initialFields = entryFields.map(field => field.value);
       }
       editing = next;
@@ -376,8 +389,9 @@
 
     function buildScopedEdit(values, selected) {
       const columns = [];
+      const current = budgetEntries.fields(editing.values);
       entryFields.forEach((field, index) => {
-        if (!field.disabled && field.value !== initialFields[index] && values[index] !== editing.values[index]) {
+        if (!field.disabled && field.value !== initialFields[index] && values[index] !== current[index]) {
           columns.push(index);
         }
       });
@@ -396,7 +410,7 @@
         targets: targets.map(row => ({
           id: row.id,
           group: row.group,
-          before: columns.map(column => row.values[column])
+          before: columns.map(column => budgetEntries.fields(row.values)[column])
         }))
       };
       if (changedGroups) change.membership = { before, after: selected };
@@ -422,7 +436,9 @@
         details.value.trim() || null,
         quoteValue(quote.value),
         source.value.trim() || null,
-        cost.value === '' || cost.disabled ? null : cost.valueAsNumber
+        cost.value === '' || cost.disabled ? null : cost.valueAsNumber,
+        paidBy.value.trim() || null,
+        actual.value === '' ? null : actual.valueAsNumber
       ];
       if (editing?.record.twdExpense && budgetEntries.twdCents(values[2]) === null) {
         event.preventDefault();
