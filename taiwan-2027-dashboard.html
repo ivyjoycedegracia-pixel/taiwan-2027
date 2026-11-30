@@ -1083,7 +1083,11 @@
       if (canEdit && id && (item || details)) {
         const edit = element('button', 'Edit', 'row-edit');
         edit.type = 'button';
-        edit.setAttribute('aria-label', 'Edit ' + (item || details));
+        // Several rows share an item name (Wulai, HSR), so the label adds the first details line.
+        const firstDetail = String(details ?? '').split('\n')[0].slice(0, 60);
+        edit.setAttribute('aria-label', 'Edit ' + (item && firstDetail ? item + ': ' + firstDetail : item || firstDetail));
+        edit.dataset.entry = id;
+        edit.dataset.group = group;
         edit.addEventListener('click', () => openExpenseEditor({ entry: id, group }, item || details));
         detail.append(edit);
       }
@@ -1517,17 +1521,21 @@
         };
         document.querySelector('#edit-add').addEventListener('click', () => openExpenseEditor({}, ''));
         document.querySelector('#expense-editor-close').addEventListener('click', () => editor.close());
-        // Reloading rebuilds the rows, so return focus to the rebuilt Edit button for the same row.
+        // Reloading rebuilds the rows, so return focus to the rebuilt Edit button for the same record.
         function reloadKeepingFocus(opener) {
-          const label = opener?.classList.contains('row-edit') ? opener.getAttribute('aria-label') : null;
-          const panel = opener?.closest('[id^="panel-"]')?.id;
+          const row = opener?.classList.contains('row-edit') ? { ...opener.dataset } : null;
           return loadSharedChanges().then(() => {
             const active = document.activeElement;
-            if (!label || active && active.isConnected && active !== document.body) return;
-            [...document.querySelectorAll('#' + panel + ' .row-edit')]
-              .find(button => button.getAttribute('aria-label') === label)?.focus();
+            if (!row || active && active.isConnected && active !== document.body) return;
+            [...document.querySelectorAll('.row-edit')]
+              .find(button => button.dataset.entry === row.entry && button.dataset.group === row.group)?.focus();
           });
         }
+
+        // Escape pressed inside the editor frame asks this page to close the dialog.
+        window.addEventListener('message', event => {
+          if (event.origin === location.origin && event.data?.type === 'close-expense-editor' && editor.open) editor.close();
+        });
 
         editor.addEventListener('close', () => {
           // The close event can arrive after the editor was already reopened for another row.

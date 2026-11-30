@@ -388,9 +388,13 @@
       if (scope.open && !scope.contains(event.target)) scope.open = false;
     });
     document.addEventListener('keydown', event => {
-      if (event.key !== 'Escape' || !scope.open) return;
-      scope.open = false;
-      scopeSummary.focus();
+      if (event.key !== 'Escape') return;
+      if (scope.open) {
+        scope.open = false;
+        scopeSummary.focus();
+      } else if (document.body.classList.contains('embedded') && window.parent !== window) {
+        window.parent.postMessage({ type: 'close-expense-editor' }, location.origin);
+      }
     });
 
     function buildScopedEdit(values, selected) {
