@@ -9,7 +9,7 @@ const firstTasks = [
   ['travel-insurance', 'Arrange travel insurance', 'Confirm coverage for the trip dates.'],
   ['return-check-in', 'Check in for the return STARLUX flight', 'Use the return check-in time on the itinerary.']
 ].map(([id, todo, details], created) => ({
-  id, todo, details, poc: '', paymentBy: '', amount: '', comments: '', done: false, revision: 0, created
+  id, todo, details, poc: '', paymentBy: '', amount: '', comments: '', dueDate: '', done: false, revision: 0, created
 }));
 
 function doGet() {
@@ -32,7 +32,7 @@ function doPost(event) {
   }
 
   const normalized = validateChange(change);
-  if (!normalized) return output({ error: 'Check the task name and field lengths.' });
+  if (!normalized) return output({ error: 'Check the task name, due date and field lengths.' });
 
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(5000)) return output({ error: 'The checklist is busy. Try saving again.' });
@@ -49,6 +49,7 @@ function doPost(event) {
     if (!current && change.revision !== null) return output({ error: 'This task could not be found.' });
     if (!current && items.size >= taskLimit) return output({ error: 'This checklist has reached 100 tasks.' });
     const item = {
+      dueDate: '',
       ...current,
       ...normalized,
       id: change.id,
@@ -72,12 +73,14 @@ function validateChange(change) {
   if (!fields || typeof fields !== 'object' || Array.isArray(fields)) return null;
   const keys = Object.keys(fields);
   if (!keys.length || (change.revision === null &&
-      (typeof fields.todo !== 'string' || keys.length !== Object.keys(limits).length + 1))) return null;
+      (typeof fields.done !== 'boolean' ||
+       !Object.keys(limits).every(key => typeof fields[key] === 'string')))) return null;
 
   const normalized = {};
   for (const key of keys) {
     const value = fields[key];
     if (key === 'done' && typeof value === 'boolean') normalized.done = value;
+    else if (key === 'dueDate' && validDueDate(value)) normalized.dueDate = value;
     else if (Object.prototype.hasOwnProperty.call(limits, key) &&
       typeof value === 'string' && value.length <= limits[key] && (key !== 'todo' || value.trim())) {
       normalized[key] = value.trim();
@@ -86,10 +89,17 @@ function validateChange(change) {
   return normalized;
 }
 
+function validDueDate(value) {
+  if (value === '') return true;
+  if (typeof value !== 'string' || !/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
 function readTasks(store) {
   const items = new Map(firstTasks.map(task => [task.id, task]));
   for (const [key, value] of Object.entries(store.getProperties())) {
-    if (key.startsWith(taskPrefix)) items.set(key.slice(taskPrefix.length), JSON.parse(value));
+    if (key.startsWith(taskPrefix)) items.set(key.slice(taskPrefix.length), { dueDate: '', ...JSON.parse(value) });
   }
   return items;
 }
