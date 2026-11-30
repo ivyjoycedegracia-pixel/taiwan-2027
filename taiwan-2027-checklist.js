@@ -16,6 +16,7 @@
   const fields = [...panel.querySelectorAll('th[data-field]')].map(cell => ({
     name: cell.dataset.field, label: cell.textContent
   }));
+  const dateFormat = new Intl.DateTimeFormat('en-PH', { dateStyle: 'medium', timeZone: 'UTC' });
 
   let items = null;
   let busy = false;
@@ -66,7 +67,13 @@
           field.setAttribute('aria-hidden', 'true');
           cell.append(field);
         }
-        cell.append(node('span', '', text));
+        if (name === 'dueDate' && text) {
+          const date = node('time', '', dateFormat.format(new Date(text + 'T00:00:00Z')));
+          date.dateTime = text;
+          cell.append(date);
+        } else {
+          cell.append(node('span', '', text));
+        }
         row.append(cell);
       }
       const action = node('td', 'checklist-edit');

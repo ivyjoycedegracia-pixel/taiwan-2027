@@ -95,3 +95,13 @@ Owner is the main session using ivyjoycedegracia-pixel. Integration base is dbcb
 January 31 is free before the existing 4 PM to 5 PM train from Taichung to Taipei and onward to Ximending. Remove the timed sightseeing and lunch from that card. January 22 becomes a Taipei sightseeing day. Preserve the other ten day cards, dates, expense views and shared checklist. Verify the two updated dates and the public itinerary deep link. Reverting the PR restores the previous two day cards.
 
 Use the Old Taipei plan discussed earlier as the January 22 itinerary: Longshan Temple and Bopiliao in the morning, Dihua Street and Dadaocheng in the afternoon, and The Red House in Ximending late in the afternoon.
+
+## Checklist due dates
+
+Owner is the main session using ivyjoycedegracia-pixel. Integration base is 3effc1740bc4ad56bb9c001e61e3c35f74cf7329. Candidate is feature/checklist-due-dates. Next checkpoint is focused browser and storage verification, followed by fresh GPT-6.1 Sol high review.
+
+Add an optional Due date column and date picker to the shared checklist. Travellers can set, change or clear the date in the task editor. Store a calendar date without a time zone. Show the selected date consistently on desktop and phone. Keep all existing tasks, completion states and edit permissions, and leave their dates blank unless a traveller sets one.
+
+Verify legacy tasks and cached clients, date creation and updates, explicit clearing, invalid dates, revision conflicts, and a date displayed in different time zones. Update the existing Apps Script web app version so the checklist URL and tasks carry forward. Verify anonymous access after the dashboard goes live. Reverting the UI hides the field while the storage keeps saved dates.
+
+Candidate storage checks covered old and new clients, existing tasks, setting, updating and clearing dates, valid leap days, invalid dates and stale revisions. Browser fixtures at 375 and 1100 pixels verified the new date picker, date display and persistence with browser defaults in Los Angeles and Manila, and preservation of completion and other fields.
