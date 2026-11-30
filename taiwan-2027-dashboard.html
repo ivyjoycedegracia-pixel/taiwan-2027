@@ -1279,6 +1279,7 @@
         panels[position].hidden = !selected;
         if (!selected) {
           closePurchaseFilter(panels[position]);
+          panels[position].querySelector('dialog[open]')?.close();
           if (tab === previousFocus || panels[position].contains(previousFocus)) focus = true;
         }
       });
