@@ -375,5 +375,60 @@ const budgetEntries = (() => {
     };
   }
 
-  return { compose, entryScopes, fields, load, project, twdCents, valid };
+  // Direct save: the owner's fine-grained access token (Issues: read and write on this repository)
+  // creates the same owner-authored issue that the GitHub hand-off would.
+  function apiHeaders(token) {
+    return {
+      Accept: 'application/vnd.github+json',
+      Authorization: 'Bearer ' + token,
+      'X-GitHub-Api-Version': '2022-11-28'
+    };
+  }
+
+  function apiError(code, extra = {}) {
+    return Object.assign(new Error(code), { code }, extra);
+  }
+
+  async function checkToken(token) {
+    const response = await fetch('https://api.github.com/user', {
+      headers: apiHeaders(token), credentials: 'omit', signal: AbortSignal.timeout(12000)
+    });
+    if (response.status === 401) throw apiError('rejected');
+    if (!response.ok) throw apiError('unavailable');
+    const user = await response.json();
+    if (user.id !== ownerId) throw apiError('wrong-account', { login: user.login });
+    return user.login;
+  }
+
+  async function publish(change, name, token) {
+    const params = compose(change, name).searchParams;
+    const endpoint = 'https://api.github.com/repos/' + repository + '/issues';
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { ...apiHeaders(token), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: params.get('title'), body: params.get('body'), labels: [label] }),
+      credentials: 'omit',
+      signal: AbortSignal.timeout(15000)
+    });
+    if (response.status === 401) throw apiError('rejected');
+    if (response.status === 403 || response.status === 404) throw apiError('forbidden');
+    if (!response.ok) throw apiError('unavailable');
+    const issue = await response.json();
+    const url = issue.html_url;
+    if (issue.user?.id !== ownerId) throw apiError('wrong-account', { url, login: issue.user?.login });
+    // GitHub drops labels it is not allowed to set, and the dashboard reads only labeled issues.
+    if (!issue.labels?.some(tag => tag.name === label)) {
+      const labeled = await fetch(endpoint + '/' + issue.number + '/labels', {
+        method: 'POST',
+        headers: { ...apiHeaders(token), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ labels: [label] }),
+        credentials: 'omit',
+        signal: AbortSignal.timeout(15000)
+      }).catch(() => null);
+      if (!labeled?.ok) throw apiError('label', { url, number: issue.number });
+    }
+    return { number: issue.number, url };
+  }
+
+  return { checkToken, compose, entryScopes, fields, label, load, project, publish, twdCents, valid };
 })();
