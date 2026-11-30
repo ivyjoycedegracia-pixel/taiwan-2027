@@ -309,6 +309,28 @@
       color-scheme: light;
     }
     .trip-board a { color: var(--trip-jade); }
+    .trip-board a.spot { text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+    .trip-board a.spot:hover, .trip-board a.spot[aria-expanded="true"] { color: var(--trip-vermilion); text-decoration-style: solid; }
+    .spot-card {
+      position: absolute;
+      z-index: 20;
+      width: min(280px, calc(100vw - 24px));
+      overflow: hidden;
+      border: 1px solid rgba(24, 56, 46, .18);
+      border-radius: 12px;
+      background: #fffdf8;
+      color: var(--trip-ink);
+      box-shadow: 0 12px 32px rgba(24, 56, 46, .22);
+    }
+    .spot-card img { display: block; width: 100%; height: 170px; object-fit: cover; background: var(--trip-paper); }
+    @media (max-height: 520px) { .spot-card img { height: 110px; } }
+    .spot-card img[hidden] { display: none; }
+    .spot-card-body { display: grid; gap: 3px; padding: 9px 12px 11px; font-size: 12px; }
+    .spot-card-name { font-size: 14px; }
+    .spot-card-note, .spot-card-credit { color: #5d6b64; }
+    .spot-card-note:empty, .spot-card-credit:empty { display: none; }
+    .spot-card-map { justify-self: start; margin-top: 3px; font-weight: 650; }
+    @media (hover: hover) and (pointer: fine) { .spot-card-map { display: none; } }
     .trip-board :focus-visible { outline-color: var(--trip-vermilion); }
     .trip-cover, .trip-predeparture, .trip-section-title, .trip-credits { grid-column: 1 / -1; }
     .trip-cover {
@@ -594,10 +616,10 @@
               </li>
               <li>
                 <time class="trip-hour" datetime="18:00">6:00 PM</time>
-                <div class="trip-activity"><strong>Longshan Temple at night</strong><span>Reminder: buy Easy Card and load 1000 before going.</span><span>About a 10 minute walk from Ximending. Open until about 10 PM.</span></div>
+                <div class="trip-activity"><strong><a class="spot" data-spot="longshan" href="https://www.google.com/maps/search/?api=1&amp;query=Longshan%20Temple%2C%20Taipei%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Longshan Temple</a> at night</strong><span>Reminder: buy Easy Card and load 1000 before going.</span><span>About a 10 minute walk from Ximending. Open until about 10 PM.</span></div>
               </li>
               <li>
-                <span>Dinner in Ximending</span>
+                <span>Dinner in <a class="spot" data-spot="ximending" href="https://www.google.com/maps/search/?api=1&amp;query=Ximending%2C%20Taipei%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Ximending</a></span>
               </li>
             </ol>
           </article>
@@ -612,23 +634,23 @@
             <ol class="trip-agenda">
               <li>
                 <time class="trip-hour" datetime="08:30">8:30 AM</time>
-                <div class="trip-activity"><strong>Chiang Kai-shek Memorial &amp; Liberty Square</strong><span>Honor guard change on the hour from 9 AM.</span></div>
+                <div class="trip-activity"><strong><a class="spot" data-spot="cks" href="https://www.google.com/maps/search/?api=1&amp;query=Chiang%20Kai-shek%20Memorial%20Hall%2C%20Taipei%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Chiang Kai-shek Memorial &amp; Liberty Square</a></strong><span>Honor guard change on the hour from 9 AM.</span></div>
               </li>
               <li>
                 <time class="trip-hour" datetime="10:00">10:00 AM</time>
-                <a href="https://www.yatsen.gov.tw/cp.aspx?n=6503" target="_blank" rel="noopener noreferrer">Sun Yat-sen Memorial Hall &amp; Zhongshan Park</a>
+                <a class="spot" data-spot="sunyatsen" href="https://www.yatsen.gov.tw/cp.aspx?n=6503" target="_blank" rel="noopener noreferrer">Sun Yat-sen Memorial Hall &amp; Zhongshan Park</a>
               </li>
               <li>
                 <time class="trip-hour" datetime="11:30">11:30 AM</time>
-                <span>Songshan Cultural &amp; Creative Park</span>
+                <span><a class="spot" data-spot="songshan" href="https://www.google.com/maps/search/?api=1&amp;query=Songshan%20Cultural%20and%20Creative%20Park%2C%20Taipei%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Songshan Cultural &amp; Creative Park</a></span>
               </li>
               <li>
                 <time class="trip-hour" datetime="13:00">1:00 PM</time>
-                <div class="trip-activity"><strong>Lunch, then Mitsukoshi Xinyi shopping</strong><span>Walk past Taipei City Hall next door.</span></div>
+                <div class="trip-activity"><strong>Lunch, then <a class="spot" data-spot="mitsukoshi" href="https://www.google.com/maps/search/?api=1&amp;query=Shin%20Kong%20Mitsukoshi%20Xinyi%20Place%2C%20Taipei%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Mitsukoshi Xinyi</a> shopping</strong><span>Walk past <a class="spot" data-spot="cityhall" href="https://www.google.com/maps/search/?api=1&amp;query=Taipei%20City%20Hall%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Taipei City Hall</a> next door.</span></div>
               </li>
               <li>
                 <time class="trip-hour" datetime="16:30">4:30 PM</time>
-                <div class="trip-activity"><strong>Taipei 101</strong><span>Timed for sunset around 5:30 PM.</span></div>
+                <div class="trip-activity"><strong><a class="spot" data-spot="taipei101" href="https://www.google.com/maps/search/?api=1&amp;query=Taipei%20101%20Observatory%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Taipei 101</a></strong><span>Timed for sunset around 5:30 PM.</span></div>
               </li>
               <li>
                 <time class="trip-hour" datetime="19:00">7:00 PM</time>
@@ -651,11 +673,11 @@
               </li>
               <li>
                 <span class="trip-hour">9:30 AM–5 PM</span>
-                <div class="trip-activity"><strong><a href="https://www.leofoovillage.com.tw/Infos/BussinessHours/" target="_blank" rel="noopener noreferrer">Leofoo Village Theme Park in Guanxi</a></strong><span>Weekend crowds, so head to the popular rides first.</span></div>
+                <div class="trip-activity"><strong><a class="spot" data-spot="leofoo" href="https://www.leofoovillage.com.tw/Infos/BussinessHours/" target="_blank" rel="noopener noreferrer">Leofoo Village Theme Park in Guanxi</a></strong><span>Weekend crowds, so head to the popular rides first.</span></div>
               </li>
               <li>
                 <time class="trip-hour" datetime="19:00">7:00 PM</time>
-                <span>Ningxia Night Market (optional)</span>
+                <span><a class="spot" data-spot="ningxia" href="https://www.google.com/maps/search/?api=1&amp;query=Ningxia%20Night%20Market%2C%20Taipei%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Ningxia Night Market</a> (optional)</span>
               </li>
             </ol>
           </article>
@@ -674,15 +696,15 @@
               </li>
               <li>
                 <time class="trip-hour" datetime="08:00">8:00 AM</time>
-                <div class="trip-activity"><strong>Taipei Zoo + Maokong Gondola</strong><span>Arrive at opening to beat weekend lines.</span></div>
+                <div class="trip-activity"><strong><a class="spot" data-spot="zoo" href="https://www.google.com/maps/search/?api=1&amp;query=Taipei%20Zoo%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Taipei Zoo</a> + <a class="spot" data-spot="maokong" href="https://www.google.com/maps/search/?api=1&amp;query=Maokong%20Gondola%20Taipei%20Zoo%20Station%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Maokong Gondola</a></strong><span>Arrive at opening to beat weekend lines.</span></div>
               </li>
               <li>
                 <time class="trip-hour" datetime="13:00">1:00 PM</time>
-                <a href="https://www.tcap.taipei/cp.aspx?n=EE083F2DED91AB99" target="_blank" rel="noopener noreferrer">Taipei Children's Amusement Park</a>
+                <a class="spot" data-spot="tcap" href="https://www.tcap.taipei/cp.aspx?n=EE083F2DED91AB99" target="_blank" rel="noopener noreferrer">Taipei Children's Amusement Park</a>
               </li>
               <li>
                 <time class="trip-hour" datetime="18:00">6:00 PM</time>
-                <span>Shilin Night Market</span>
+                <span><a class="spot" data-spot="shilin" href="https://www.google.com/maps/search/?api=1&amp;query=Shilin%20Night%20Market%2C%20Taipei%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Shilin Night Market</a></span>
               </li>
             </ol>
           </article>
@@ -703,12 +725,12 @@
                 <span class="trip-hour">10 AM–8 PM</span>
                 <div class="trip-activity"><strong>Private tour (max 8)</strong><span>Pick-up and drop-off at Ximen Station Exit 6. Entrance fees and meals not included.</span>
                   <ul>
-                    <li>Qingtiangang Grassland</li>
-                    <li>Tiaoshi Bus Stop</li>
-                    <li>Yehliu Geopark (NT$120 entrance)</li>
-                    <li>Lunch at Jiufen Old Street</li>
-                    <li>Shifen Lantern (NT$200–250 per lantern)</li>
-                    <li>Jiufen Old Street</li>
+                    <li><a class="spot" data-spot="qingtiangang" href="https://www.google.com/maps/search/?api=1&amp;query=Qingtiangang%20Grassland%2C%20Yangmingshan%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Qingtiangang Grassland</a></li>
+                    <li><a class="spot" data-spot="tiaoshi" href="https://www.google.com/maps/search/?api=1&amp;query=Tiaoshi%20Coast%2C%20Wanli%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Tiaoshi Bus Stop</a></li>
+                    <li><a class="spot" data-spot="yehliu" href="https://www.google.com/maps/search/?api=1&amp;query=Yehliu%20Geopark%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Yehliu Geopark</a> (NT$120 entrance)</li>
+                    <li>Lunch at <a class="spot" data-spot="jiufen" href="https://www.google.com/maps/search/?api=1&amp;query=Jiufen%20Old%20Street%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Jiufen Old Street</a></li>
+                    <li><a class="spot" data-spot="shifen" href="https://www.google.com/maps/search/?api=1&amp;query=Shifen%20Old%20Street%2C%20Pingxi%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Shifen Lantern</a> (NT$200–250 per lantern)</li>
+                    <li><a class="spot" data-spot="jiufen" href="https://www.google.com/maps/search/?api=1&amp;query=Jiufen%20Old%20Street%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Jiufen Old Street</a></li>
                   </ul>
                 </div>
               </li>
@@ -731,11 +753,11 @@
                 <span class="trip-hour">6:30 AM–6:30 PM</span>
                 <div class="trip-activity"><strong>Private Nantou tour (max 8)</strong><span>Pick-up and drop-off at Ximen Station Exit 6. Entrance fees and meals not included.</span>
                   <ul>
-                    <li>Old England (30 minutes)</li>
-                    <li>Qingjing Farm (1 hour, NT$270 adult or NT$130 kids and seniors)</li>
+                    <li><a class="spot" data-spot="oldengland" href="https://www.google.com/maps/search/?api=1&amp;query=The%20Old%20England%20Manor%2C%20Qingjing%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Old England</a> (30 minutes)</li>
+                    <li><a class="spot" data-spot="qingjing" href="https://www.google.com/maps/search/?api=1&amp;query=Qingjing%20Farm%2C%20Nantou%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Qingjing Farm</a> (1 hour, NT$270 adult or NT$130 kids and seniors)</li>
                     <li>Lunch</li>
-                    <li>Hehuanshan Mt. (Snow Mt) (40 minutes)</li>
-                    <li>Swiss Garden (40 minutes, NT$120)</li>
+                    <li><a class="spot" data-spot="hehuanshan" href="https://www.google.com/maps/search/?api=1&amp;query=Hehuanshan%2C%20Nantou%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Hehuanshan Mt. (Snow Mt)</a> (40 minutes)</li>
+                    <li><a class="spot" data-spot="swiss" href="https://www.google.com/maps/search/?api=1&amp;query=Qingjing%20Small%20Swiss%20Garden%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Swiss Garden</a> (40 minutes, NT$120)</li>
                   </ul>
                 </div>
               </li>
@@ -759,15 +781,15 @@
               </li>
               <li>
                 <time class="trip-hour" datetime="09:45">9:45 AM</time>
-                <span>Beitou Park and the wooden Beitou Public Library</span>
+                <span><a class="spot" data-spot="beitoupark" href="https://www.google.com/maps/search/?api=1&amp;query=Beitou%20Park%2C%20Taipei%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Beitou Park</a> and the wooden <a class="spot" data-spot="beitoulibrary" href="https://www.google.com/maps/search/?api=1&amp;query=Taipei%20Public%20Library%20Beitou%20Branch%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Beitou Public Library</a></span>
               </li>
               <li>
                 <time class="trip-hour" datetime="10:15">10:15 AM</time>
-                <div class="trip-activity"><strong>Beitou Hot Spring Museum</strong><span>Free. Tuesday to Sunday, 10 AM to 6 PM. Closed Mondays.</span></div>
+                <div class="trip-activity"><strong><a class="spot" data-spot="hotspringmuseum" href="https://www.google.com/maps/search/?api=1&amp;query=Beitou%20Hot%20Spring%20Museum%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Beitou Hot Spring Museum</a></strong><span>Free. Tuesday to Sunday, 10 AM to 6 PM. Closed Mondays.</span></div>
               </li>
               <li>
                 <time class="trip-hour" datetime="11:15">11:15 AM</time>
-                <div class="trip-activity"><strong>Thermal Valley</strong><span>Free. 9 AM to 5 PM, closed Mondays.</span></div>
+                <div class="trip-activity"><strong><a class="spot" data-spot="thermal" href="https://www.google.com/maps/search/?api=1&amp;query=Beitou%20Thermal%20Valley%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Thermal Valley</a></strong><span>Free. 9 AM to 5 PM, closed Mondays.</span></div>
               </li>
               <li>
                 <time class="trip-hour" datetime="12:00">12:00 PM</time>
@@ -779,7 +801,7 @@
               </li>
               <li>
                 <span class="trip-hour">Afternoon</span>
-                <div class="trip-activity"><strong>Free time</strong><span>Optional: Tamsui Old Street and Fisherman's Wharf for sunset. Tamsui Station is about 25 minutes from Beitou on the Red Line; the wharf is a short bus or ferry ride further.</span></div>
+                <div class="trip-activity"><strong>Free time</strong><span>Optional: <a class="spot" data-spot="tamsui" href="https://www.google.com/maps/search/?api=1&amp;query=Tamsui%20Old%20Street%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Tamsui Old Street</a> and <a class="spot" data-spot="wharf" href="https://www.google.com/maps/search/?api=1&amp;query=Tamsui%20Fisherman%27s%20Wharf%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Fisherman's Wharf</a> for sunset. Tamsui Station is about 25 minutes from Beitou on the Red Line; the wharf is a short bus or ferry ride further.</span></div>
               </li>
             </ol>
           </article>
@@ -805,7 +827,7 @@
               </li>
               <li>
                 <span class="trip-hour">9 AM–12:30 PM</span>
-                <span>Monster Village</span>
+                <span><a class="spot" data-spot="monster" href="https://www.google.com/maps/search/?api=1&amp;query=Xitou%20Monster%20Village%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Monster Village</a></span>
               </li>
               <li>
                 <span class="trip-hour">12:30–2:30 PM</span>
@@ -813,7 +835,7 @@
               </li>
               <li>
                 <time class="trip-hour" datetime="15:00">3:00 PM</time>
-                <div class="trip-activity"><strong>Anime Street, Rainbow Village, Original Milk Tea</strong><span>Check Rainbow Village's current state before going.</span></div>
+                <div class="trip-activity"><strong><a class="spot" data-spot="animestreet" href="https://www.google.com/maps/search/?api=1&amp;query=Anime%20Street%2C%20Taichung%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Anime Street</a>, <a class="spot" data-spot="rainbow" href="https://www.google.com/maps/search/?api=1&amp;query=Rainbow%20Village%2C%20Taichung%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Rainbow Village</a>, Original Milk Tea</strong><span>Check Rainbow Village's current state before going.</span></div>
               </li>
               <li>
                 <time class="trip-hour" datetime="16:30">4:30 PM</time>
@@ -821,7 +843,7 @@
               </li>
               <li>
                 <time class="trip-hour" datetime="18:00">6:00 PM</time>
-                <span>Miyahara Ice Cream</span>
+                <span><a class="spot" data-spot="miyahara" href="https://www.google.com/maps/search/?api=1&amp;query=Miyahara%2C%20Taichung%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Miyahara Ice Cream</a></span>
               </li>
             </ol>
           </article>
@@ -844,7 +866,7 @@
               </li>
               <li>
                 <span class="trip-hour">8 AM–7 PM</span>
-                <div class="trip-activity"><strong>Private Alishan tour</strong><span>Taiwan Travel Made Easy. Pick-up and drop-off in Taichung.</span></div>
+                <div class="trip-activity"><strong>Private <a class="spot" data-spot="alishan" href="https://www.google.com/maps/search/?api=1&amp;query=Alishan%20National%20Forest%20Recreation%20Area%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Alishan</a> tour</strong><span>Taiwan Travel Made Easy. Pick-up and drop-off in Taichung.</span></div>
               </li>
               <li>
                 <span class="trip-hour">Around 8:30 PM</span>
@@ -872,11 +894,11 @@
               <li>
                 <span class="trip-hour">11:15 AM–3:15 PM</span>
                 <ul class="trip-stops">
-                  <li>Wulai Suspension bridge</li>
-                  <li>Wulai Old Street</li>
-                  <li>Ride Wulai Scenic Train and stop at Wulai Waterfalls</li>
+                  <li><a class="spot" data-spot="wulaibridge" href="https://www.google.com/maps/search/?api=1&amp;query=Wulai%20Suspension%20Bridge%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Wulai Suspension bridge</a></li>
+                  <li><a class="spot" data-spot="wulaioldstreet" href="https://www.google.com/maps/search/?api=1&amp;query=Wulai%20Old%20Street%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Wulai Old Street</a></li>
+                  <li>Ride Wulai Scenic Train and stop at <a class="spot" data-spot="wulaifalls" href="https://www.google.com/maps/search/?api=1&amp;query=Wulai%20Waterfall%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Wulai Waterfalls</a></li>
                   <li>Ride Cable Car to Hsein Resort</li>
-                  <li>Yun Hsein Resort</li>
+                  <li><a class="spot" data-spot="yunhsien" href="https://www.google.com/maps/search/?api=1&amp;query=Yun%20Hsien%20Resort%2C%20Wulai%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Yun Hsein Resort</a></li>
                   <li>Ride Wulai Scenic Train back to old street</li>
                 </ul>
               </li>
@@ -897,15 +919,15 @@
               </li>
               <li>
                 <time class="trip-hour" datetime="10:00">10:00 AM</time>
-                <div class="trip-activity"><strong>Capybara Knight</strong><span>No. 18, Alley 2, Lane 61, Yuanlin St, Tucheng. Book a session ahead.</span></div>
+                <div class="trip-activity"><strong><a class="spot" data-spot="capybara" href="https://www.google.com/maps/search/?api=1&amp;query=Capybara%20Knight%2C%20No.%2018%2C%20Alley%202%2C%20Lane%2061%2C%20Yuanlin%20St%2C%20Tucheng%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Capybara Knight</a></strong><span>No. 18, Alley 2, Lane 61, Yuanlin St, Tucheng. Book a session ahead.</span></div>
               </li>
               <li>
                 <time class="trip-hour" datetime="13:00">1:00 PM</time>
-                <div class="trip-activity"><strong>Dihua Street &amp; Dadaocheng</strong><span>Snacks, dried goods and New Year shopping.</span></div>
+                <div class="trip-activity"><strong><a class="spot" data-spot="dihua" href="https://www.google.com/maps/search/?api=1&amp;query=Dihua%20Street%2C%20Taipei%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Dihua Street &amp; Dadaocheng</a></strong><span>Snacks, dried goods and New Year shopping.</span></div>
               </li>
               <li>
                 <span class="trip-hour">Afternoon</span>
-                <span>Shopping or Bopiliao Historic Block (closes around 6 PM)</span>
+                <span>Shopping or <a class="spot" data-spot="bopiliao" href="https://www.google.com/maps/search/?api=1&amp;query=Bopiliao%20Historic%20Block%2C%20Taipei%2C%20Taiwan" target="_blank" rel="noopener noreferrer">Bopiliao Historic Block</a> (closes around 6 PM)</span>
               </li>
             </ol>
           </article>
@@ -936,6 +958,8 @@
               </li>
             </ol>
           </article>
+          <div class="spot-card" id="spot-card" role="tooltip" hidden><img alt="" width="480" height="320" decoding="async"><div class="spot-card-body"><strong class="spot-card-name"></strong><span class="spot-card-note"></span><span class="spot-card-credit"></span><a class="spot-card-map" target="_blank" rel="noopener noreferrer">Open map</a></div></div>
+          <script type="application/json" id="spot-data">{"ximending": {"name": "Ximending", "alt": "Ximending pedestrian street", "photo": "assets/spots/ximending.jpg", "credit": "CEphoto, Uwe Aranas, CC BY-SA 3.0"}, "longshan": {"name": "Longshan Temple", "alt": "Longshan Temple in Taipei", "photo": "assets/spots/longshan.jpg", "credit": "Bernard Gagnon, CC BY-SA 3.0"}, "cks": {"name": "Chiang Kai-shek Memorial Hall", "alt": "Chiang Kai-shek Memorial Hall", "photo": "assets/spots/cks.jpg", "credit": "AngMoKio, CC BY-SA 3.0"}, "sunyatsen": {"name": "Sun Yat-sen Memorial Hall", "alt": "Sun Yat-sen Memorial Hall", "photo": "assets/spots/sunyatsen.jpg", "credit": "CEphoto, Uwe Aranas, CC BY-SA 3.0"}, "songshan": {"name": "Songshan Cultural and Creative Park", "alt": "Garden at Songshan Cultural and Creative Park", "photo": "assets/spots/songshan.jpg", "credit": "Chongkian, CC BY-SA 3.0"}, "mitsukoshi": {"name": "Shin Kong Mitsukoshi Xinyi", "alt": "Shin Kong Mitsukoshi Xinyi Place", "photo": "assets/spots/mitsukoshi.jpg", "credit": "高偉格(othree), CC BY 2.0"}, "taipei101": {"name": "Taipei 101", "alt": "Taipei 101 tower", "photo": "assets/spots/taipei101.jpg", "credit": "CEphoto, Uwe Aranas, CC BY-SA 3.0"}, "leofoo": {"name": "Leofoo Village Theme Park", "alt": "Leofoo Village safari area", "photo": "assets/spots/leofoo.jpg", "credit": "5R-MFT, CC BY 4.0"}, "ningxia": {"name": "Ningxia Night Market", "alt": "Ningxia Night Market at night", "photo": "assets/spots/ningxia.jpg", "credit": "Felix Filnkoessl, CC BY-SA 2.0"}, "zoo": {"name": "Taipei Zoo", "alt": "Taipei Zoo entrance", "photo": "assets/spots/zoo.jpg", "credit": "Yu tptw, CC BY-SA 4.0"}, "maokong": {"name": "Maokong Gondola", "alt": "Maokong Gondola cabins", "photo": "assets/spots/maokong.jpg", "credit": "CEphoto, Uwe Aranas, CC BY-SA 3.0"}, "tcap": {"name": "Taipei Children's Amusement Park", "alt": "View over Taipei Children's Amusement Park", "photo": "assets/spots/tcap.jpg", "credit": "Junyu-K, CC BY-SA 4.0"}, "shilin": {"name": "Shilin Night Market", "alt": "Shilin Night Market stalls", "photo": "assets/spots/shilin.jpg", "credit": "Exec8, CC BY-SA 4.0"}, "qingtiangang": {"name": "Qingtiangang Grassland", "alt": "Qingtiangang grassland with grazing cattle", "photo": "assets/spots/qingtiangang.jpg", "credit": "Sinjhong0227, CC BY-SA 4.0"}, "yehliu": {"name": "Yehliu Geopark", "alt": "Queen’s Head rock at Yehliu Geopark", "photo": "assets/yehliu-queens-head.jpg", "credit": "(WT-en) Ash rex, public domain"}, "jiufen": {"name": "Jiufen Old Street", "alt": "Red lanterns on Jiufen Old Street", "photo": "assets/spots/jiufen.jpg", "credit": "Another Believer, CC BY-SA 4.0"}, "shifen": {"name": "Shifen sky lanterns", "alt": "Sky lanterns beside the railway at Shifen", "photo": "assets/spots/shifen.jpg", "credit": "xiquinhosilva, CC BY 2.0"}, "oldengland": {"name": "Old England (Qingjing)", "alt": "", "note": "No openly licensed photo found. Open the map to see the place."}, "qingjing": {"name": "Qingjing Farm", "alt": "Sheep at Qingjing Farm", "photo": "assets/spots/qingjing.jpg", "credit": "uphey, CC BY 2.0"}, "hehuanshan": {"name": "Hehuanshan (Snow Mountain)", "alt": "Snow on Hehuanshan", "photo": "assets/hehuanshan-winter.webp", "credit": "YangChen(TW), CC BY 2.0"}, "swiss": {"name": "Qingjing Small Swiss Garden", "alt": "Pond at the Qingjing Small Swiss Garden", "photo": "assets/spots/swiss.jpg", "credit": "lienyuan lee, CC BY 3.0"}, "beitoupark": {"name": "Beitou Park", "alt": "Fountain in Beitou Park", "photo": "assets/spots/beitoupark.jpg", "credit": "lienyuan lee, CC BY 3.0"}, "beitoulibrary": {"name": "Beitou Public Library", "alt": "Wooden Beitou Public Library", "photo": "assets/spots/beitoulibrary.jpg", "credit": "玄史生, CC BY-SA 3.0"}, "hotspringmuseum": {"name": "Beitou Hot Spring Museum", "alt": "Beitou Hot Spring Museum building", "photo": "assets/spots/hotspringmuseum.jpg", "credit": "Wing1990hk, CC BY 3.0"}, "thermal": {"name": "Beitou Thermal Valley", "alt": "Steam over Beitou Thermal Valley", "photo": "assets/spots/thermal.jpg", "credit": "GiveMeMollusks, CC0"}, "tamsui": {"name": "Tamsui Old Street", "alt": "Tamsui Old Street", "photo": "assets/spots/tamsui.jpg", "credit": "Morgan Calliope, CC BY 2.0"}, "monster": {"name": "Xitou Monster Village", "alt": "Japanese-style street in Monster Village", "photo": "assets/spots/monster.jpg", "credit": "阿道, CC BY-SA 4.0"}, "rainbow": {"name": "Rainbow Village", "alt": "Painted walls at Rainbow Village", "photo": "assets/spots/rainbow.jpg", "credit": "Zairon, CC BY-SA 4.0"}, "miyahara": {"name": "Miyahara", "alt": "Miyahara building in Taichung", "photo": "assets/spots/miyahara.jpg", "credit": "YangChen(TW), CC BY 2.0"}, "alishan": {"name": "Alishan", "alt": "Alishan Forest Railway locomotive", "photo": "assets/alishan-railway.webp", "credit": "CEphoto, Uwe Aranas, CC BY-SA 3.0"}, "wulaioldstreet": {"name": "Wulai Old Street", "alt": "Wulai Old Street", "photo": "assets/spots/wulaioldstreet.jpg", "credit": "Abasaa, Public domain"}, "wulaifalls": {"name": "Wulai Waterfall", "alt": "Wulai Waterfall", "photo": "assets/spots/wulaifalls.jpg", "credit": "Matt Chang, CC BY 2.0"}, "yunhsien": {"name": "Yun Hsien Resort", "alt": "Gardens at Yun Hsien Resort", "photo": "assets/spots/yunhsien.jpg", "credit": "Bernard Gagnon, CC BY-SA 3.0"}, "capybara": {"name": "Capybara Knight", "alt": "A capybara", "photo": "assets/spots/capybara.jpg", "credit": "Clodomiro Esteves Junior, CC BY-SA 4.0", "note": "Illustrative capybara photo, not the café."}, "dihua": {"name": "Dihua Street and Dadaocheng", "alt": "Shophouses on Dihua Street", "photo": "assets/spots/dihua.jpg", "credit": "阿道, CC BY-SA 4.0"}, "bopiliao": {"name": "Bopiliao Historic Block", "alt": "Brick arcade in Bopiliao Historic Block", "photo": "assets/spots/bopiliao.jpg", "credit": "lienyuan lee, CC BY 3.0"}, "tiaoshi": {"name": "Tiaoshi Coast", "alt": "Coastal path at Tiaoshi Coast", "photo": "assets/spots/tiaoshi.jpg", "credit": "lienyuan lee, CC BY 3.0"}, "wulaibridge": {"name": "Wulai Suspension Bridge", "alt": "Wulai Suspension Bridge over the river", "photo": "assets/spots/wulaibridge.jpg", "credit": "Cyirudine, CC BY 4.0"}, "wharf": {"name": "Tamsui Fisherman's Wharf", "alt": "Lover's Bridge at Tamsui Fisherman's Wharf at sunset", "photo": "assets/spots/wharf.jpg", "credit": "4300streetcar, CC BY 4.0"}, "animestreet": {"name": "Anime Street (Taichung)", "alt": "", "note": "No openly licensed photo found. Open the map to see the place."}, "cityhall": {"name": "Taipei City Hall", "alt": "Front of Taipei City Hall", "photo": "assets/spots/cityhall.jpg", "credit": "CEphoto, Uwe Aranas, CC BY-SA 3.0"}}</script>
           <details class="trip-credits">
             <summary>Photo credits</summary>
             <ul>
@@ -943,6 +967,42 @@
               <li><a href="https://commons.wikimedia.org/wiki/File:Hehuanshan_in_winter.jpg" target="_blank" rel="noopener noreferrer">Hehuanshan</a> by YangChen(TW), <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a>. Resized and cropped for display.</li>
               <li><a href="https://commons.wikimedia.org/wiki/File:Yeliou_queen_rock_formation.JPG" target="_blank" rel="noopener noreferrer">Queen’s Head, Yehliu</a> by (WT-en) Ash rex, public domain. Resized and cropped for display.</li>
               <li><a href="https://commons.wikimedia.org/wiki/File:Alishan_Taiwan_Alishan-Forest-Railway-03c.jpg" target="_blank" rel="noopener noreferrer">Alishan Forest Railway</a> by CEphoto, Uwe Aranas, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>. Resized and cropped for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Taipei_Taiwan_Ximending-Party-World-Building-03.jpg" target="_blank" rel="noopener noreferrer">Ximending</a> by CEphoto, Uwe Aranas, CC BY-SA 3.0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Longshan_Temple,_Taipei_01.jpg" target="_blank" rel="noopener noreferrer">Longshan Temple</a> by Bernard Gagnon, CC BY-SA 3.0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Chiang_Kai-shek_memorial_amk.jpg" target="_blank" rel="noopener noreferrer">Chiang Kai-shek Memorial Hall</a> by AngMoKio, CC BY-SA 3.0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Taipei_Taiwan_Sun-Yat-sen-Memorial-Hall-02.jpg" target="_blank" rel="noopener noreferrer">Sun Yat-sen Memorial Hall</a> by CEphoto, Uwe Aranas, CC BY-SA 3.0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Baroque_Garden,_Songshan_Cultural_and_Creative_Park_20130402.jpg" target="_blank" rel="noopener noreferrer">Songshan Cultural and Creative Park</a> by Chongkian, CC BY-SA 3.0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Shin_Kong_Mitsukoshi_Taipei_Xinyi_Place_A8_20170912.jpg" target="_blank" rel="noopener noreferrer">Shin Kong Mitsukoshi Xinyi</a> by 高偉格(othree), CC BY 2.0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Taipei_Taiwan_Taipei-101-Tower-01.jpg" target="_blank" rel="noopener noreferrer">Taipei 101</a> by CEphoto, Uwe Aranas, CC BY-SA 3.0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Formosa_Chang_Gourmet_Culture_Hall_and_Ningxia_Night_Market_(27401306939).jpg" target="_blank" rel="noopener noreferrer">Ningxia Night Market</a> by Felix Filnkoessl, CC BY-SA 2.0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Taipei_Zoo_Entrance.jpg" target="_blank" rel="noopener noreferrer">Taipei Zoo</a> by Yu tptw, CC BY-SA 4.0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:202604_View_of_Taipei_Children%27s_Amusement_Park_01.jpg" target="_blank" rel="noopener noreferrer">Taipei Children&#x27;s Amusement Park</a> by Junyu-K, CC BY-SA 4.0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Shilin_Night_Market_02.jpg" target="_blank" rel="noopener noreferrer">Shilin Night Market</a> by Exec8, CC BY-SA 4.0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Yangmingshan_sinjhong_002.jpg" target="_blank" rel="noopener noreferrer">Qingtiangang Grassland</a> by Sinjhong0227, CC BY-SA 4.0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Jiufen,_November_27,_2024_-_181.jpg" target="_blank" rel="noopener noreferrer">Jiufen Old Street</a> by Another Believer, CC BY-SA 4.0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:TRA_DRC1029_and_Pingxi_Sky_Lanterns_at_Shifen_Old_Street_20171028.jpg" target="_blank" rel="noopener noreferrer">Shifen sky lanterns</a> by xiquinhosilva, CC BY 2.0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Sheep_at_the_Qingjing_Farm,_Taiwan_2013-07-27.jpg" target="_blank" rel="noopener noreferrer">Qingjing Farm</a> by uphey, CC BY 2.0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:%E6%B8%85%E5%A2%83%E5%B0%8F%E7%91%9E%E5%A3%AB%E8%8A%B1%E5%9C%92_Qingjing_Small_Swiss_Garden_-_panoramio.jpg" target="_blank" rel="noopener noreferrer">Qingjing Small Swiss Garden</a> by lienyuan lee, CC BY 3.0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:The_Duck_Fountain_in_Beitou_Park_%E5%8C%97%E6%8A%95%E5%85%AC%E5%9C%92%E9%B4%A8%E5%AD%90%E5%99%B4%E6%B3%89_-_panoramio.jpg" target="_blank" rel="noopener noreferrer">Beitou Park</a> by lienyuan lee, CC BY 3.0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Taipei_Public_Library_Beitou_Branch.jpg" target="_blank" rel="noopener noreferrer">Beitou Public Library</a> by 玄史生, CC BY-SA 3.0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Beitou_Hotspring_Museum_2015.jpg" target="_blank" rel="noopener noreferrer">Beitou Hot Spring Museum</a> by Wing1990hk, CC BY 3.0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Thermal_Valley_in_Beitou.jpg" target="_blank" rel="noopener noreferrer">Beitou Thermal Valley</a> by GiveMeMollusks, CC0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:2014-11-20_Tamsui_Old_Street_02.jpg" target="_blank" rel="noopener noreferrer">Tamsui Old Street</a> by Morgan Calliope, CC BY 2.0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Monster_Village_Xitou-09.2023-10-18.jpg" target="_blank" rel="noopener noreferrer">Xitou Monster Village</a> by 阿道, CC BY-SA 4.0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Taichung_Rainbow_Village_45.jpg" target="_blank" rel="noopener noreferrer">Rainbow Village</a> by Zairon, CC BY-SA 4.0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Miyahara_Eye_Hospital_20180301.jpg" target="_blank" rel="noopener noreferrer">Miyahara</a> by YangChen(TW), CC BY 2.0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Wulai_Old_Street_01.JPG" target="_blank" rel="noopener noreferrer">Wulai Old Street</a> by Abasaa, Public domain. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Dreamland_Park,_Wulai.jpg" target="_blank" rel="noopener noreferrer">Yun Hsien Resort</a> by Bernard Gagnon, CC BY-SA 3.0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Capivara(Hydrochoerus_hydrochaeris).jpg" target="_blank" rel="noopener noreferrer">Capybara Knight</a> by Clodomiro Esteves Junior, CC BY-SA 4.0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Shophouses_in_Dihua_Street_20260410.jpg" target="_blank" rel="noopener noreferrer">Dihua Street and Dadaocheng</a> by 阿道, CC BY-SA 4.0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:%E5%89%9D%E7%9A%AE%E5%AF%AE_Bopiliao_Historic_Block_-_panoramio.jpg" target="_blank" rel="noopener noreferrer">Bopiliao Historic Block</a> by lienyuan lee, CC BY 3.0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Leofoo_Village_2.jpg" target="_blank" rel="noopener noreferrer">Leofoo Village Theme Park</a> by 5R-MFT, CC BY 4.0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Taipei_Taiwan_Maokong-Gondola-01.jpg" target="_blank" rel="noopener noreferrer">Maokong Gondola</a> by CEphoto, Uwe Aranas, CC BY-SA 3.0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Wulai_Waterfall_01.jpg" target="_blank" rel="noopener noreferrer">Wulai Waterfall</a> by Matt Chang, CC BY 2.0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:%E8%B7%B3%E7%9F%B3%E6%B5%B7%E5%B2%B8_Tiaoshi_Coast_-_panoramio.jpg" target="_blank" rel="noopener noreferrer">Tiaoshi Coast</a> by lienyuan lee, CC BY 3.0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Wulai_Suspension_Bridge.jpg" target="_blank" rel="noopener noreferrer">Wulai Suspension Bridge</a> by Cyirudine, CC BY 4.0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Tamsui_Lover%27s_Bridge_at_sunset_March_2026_1.jpg" target="_blank" rel="noopener noreferrer">Tamsui Fisherman&#x27;s Wharf</a> by 4300streetcar, CC BY 4.0. Resized for display.</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Taipei_Taiwan_Taipei-City-Hall-02.jpg" target="_blank" rel="noopener noreferrer">Taipei City Hall</a> by CEphoto, Uwe Aranas, CC BY-SA 3.0. Resized for display.</li>
             </ul>
           </details>
         </div>
@@ -1584,6 +1644,119 @@
         });
       }
     }
+  </script>
+  <script>
+    // Itinerary places: hover or focus shows a photo card; on touch screens the first tap shows the
+    // card with an Open map link and a second tap on the place follows its link.
+    (() => {
+      const card = document.querySelector('#spot-card');
+      const spots = JSON.parse(document.querySelector('#spot-data').textContent);
+      const image = card.querySelector('img');
+      const name = card.querySelector('.spot-card-name');
+      const note = card.querySelector('.spot-card-note');
+      const credit = card.querySelector('.spot-card-credit');
+      const map = card.querySelector('.spot-card-map');
+      const canHover = matchMedia('(hover: hover) and (pointer: fine)');
+      let current = null;
+      let armed = null;
+      let hideTimer = 0;
+
+      function place(link) {
+        const box = link.getBoundingClientRect();
+        const width = card.offsetWidth;
+        const left = Math.min(Math.max(8, box.left), document.documentElement.clientWidth - width - 8);
+        const height = card.offsetHeight;
+        const below = box.bottom + 8;
+        const above = box.top - height - 8;
+        // Prefer below, then above; if neither fits, keep the card inside the viewport.
+        let top = below + height <= window.innerHeight - 8 ? below : above >= 8 ? above : below;
+        top = Math.max(8, Math.min(top, window.innerHeight - height - 8));
+        card.style.left = left + window.scrollX + 'px';
+        card.style.top = top + window.scrollY + 'px';
+      }
+
+      function show(link) {
+        clearTimeout(hideTimer);
+        const spot = spots[link.dataset.spot];
+        if (!spot) return;
+        if (current && current !== link) {
+          current.setAttribute('aria-expanded', 'false');
+          current.removeAttribute('aria-describedby');
+        }
+        current = link;
+        name.textContent = spot.name;
+        note.textContent = spot.note ?? '';
+        credit.textContent = spot.credit ? 'Photo: ' + spot.credit : '';
+        image.hidden = !spot.photo;
+        if (spot.photo) {
+          image.src = spot.photo;
+          image.alt = spot.alt;
+        } else {
+          image.removeAttribute('src');
+          image.alt = '';
+        }
+        map.href = link.href;
+        map.textContent = link.href.includes('google.com/maps') ? 'Open map' : 'Open website';
+        card.hidden = false;
+        link.setAttribute('aria-describedby', 'spot-card');
+        link.setAttribute('aria-expanded', 'true');
+        place(link);
+        if (spot.photo && !image.complete) image.addEventListener('load', () => current === link && place(link), { once: true });
+      }
+
+      function hide() {
+        card.hidden = true;
+        armed = null;
+        if (current) {
+          current.removeAttribute('aria-describedby');
+          current.setAttribute('aria-expanded', 'false');
+        }
+        current = null;
+      }
+
+      function hideSoon() {
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(hide, 150);
+      }
+
+      for (const link of document.querySelectorAll('a.spot')) {
+        link.setAttribute('aria-expanded', 'false');
+        link.addEventListener('mouseenter', () => canHover.matches && show(link));
+        // Keep a card open while its place or the card itself has keyboard focus.
+        link.addEventListener('mouseleave', () => { if (canHover.matches && document.activeElement !== link) hideSoon(); });
+        // On touch screens a tap also focuses the link; only keyboard focus opens the card there.
+        link.addEventListener('focus', () => { if (canHover.matches || link.matches(':focus-visible')) show(link); });
+        link.addEventListener('blur', event => { if (!card.contains(event.relatedTarget)) hideSoon(); });
+        link.addEventListener('click', event => {
+          // Keyboard activation (detail 0) follows the link at once; only taps preview first.
+          if (canHover.matches || event.detail === 0 || armed === link && !card.hidden) return;
+          event.preventDefault();
+          show(link);
+          armed = link;
+        });
+      }
+      card.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+      card.addEventListener('focusin', () => clearTimeout(hideTimer));
+      card.addEventListener('mouseleave', () => {
+        if (canHover.matches && document.activeElement !== current && !card.contains(document.activeElement)) hideSoon();
+      });
+      card.addEventListener('focusout', event => { if (event.relatedTarget !== current && !card.contains(event.relatedTarget)) hideSoon(); });
+      document.addEventListener('pointerdown', event => {
+        if (!card.hidden && !card.contains(event.target) && !event.target.closest?.('a.spot')) hide();
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || card.hidden) return;
+        const link = current;
+        hide();
+        link?.focus({ preventScroll: true });
+        // Keep the card closed after returning focus.
+        hide();
+      });
+      window.addEventListener('resize', () => current && place(current));
+      // Hide when the Itinerary tab is left.
+      new MutationObserver(() => { if (card.closest('[hidden]')) hide(); })
+        .observe(document.querySelector('#panel-itinerary'), { attributes: true, attributeFilter: ['hidden'] });
+    })();
   </script>
 </body>
 </html>
