@@ -148,14 +148,14 @@
           <input id="entry-source" maxlength="70">
         </label>
       </div>
-      <label>Per person in PHP <span>(optional)</span>
+      <label>Estimated amount per person in PHP <span>(optional)</span>
         <input id="entry-cost" type="number" min="0" step="any" inputmode="decimal">
       </label>
       <div class="pair">
         <label>Paid by <span>(optional)</span>
           <input id="entry-paid-by" maxlength="80">
         </label>
-        <label>Actual payment per person in PHP <span>(optional)</span>
+        <label>Actual amount per person in PHP <span>(optional)</span>
           <input id="entry-actual" type="number" min="0" step="any" inputmode="decimal">
         </label>
       </div>
@@ -210,7 +210,7 @@
     const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
     const money = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' });
     const groupNames = new Map();
-    const fieldNames = ['Item', 'Details', 'Total / offer', 'Where to buy', 'Per person', 'Paid by', 'Actual payment', 'Apply to'];
+    const fieldNames = ['Item', 'Details', 'Total / offer', 'Where to buy', 'Estimated amount', 'Paid by', 'Actual amount', 'Apply to'];
     const entries = new Map();
     let trail = null;
     let editing = null;
@@ -225,7 +225,7 @@
     }
 
     function snapshotFields(snapshot) {
-      // Older records have five fields; Paid by and Actual payment were blank then.
+      // Older records have five fields; Paid by and Actual amount were blank then.
       const values = Array.from({ length: entryFields.length }, (_, index) => snapshot.values[index] ?? null);
       return [...values, snapshot.groups.map(group => groupNames.get(group)).join(', ')];
     }
@@ -329,7 +329,7 @@
       groupHelp.hidden = groupsFieldset.hidden && !cost.disabled;
       if (record?.sharedFare) groupHelp.textContent = 'This row shares the Wulai fare on the cable car row.';
       else if (record?.twdExpense) groupHelp.textContent = 'Enter the total in NT dollars. The dashboard calculates the peso share.';
-      else if (editing) groupHelp.textContent = 'New tabs start with the values shown in this form. Paid by and Actual payment start blank unless you change them here; a tab you add back gets its earlier payment.';
+      else if (editing) groupHelp.textContent = 'New tabs start with the values shown in this form. Paid by and Actual amount start blank unless you change them here; a tab you add back gets its earlier payment.';
       else groupHelp.textContent = 'The same per-person amount applies to each selected group.';
       error.textContent = '';
       renderTrail();
