@@ -81,3 +81,9 @@ Verify desktop and phone layouts, keyboard tabs and dialog handling, creation an
 Candidate checks used the anonymous Apps Script deployment to load the five initial tasks, mark and reopen a task, edit all six fields, and confirm those changes in a second unauthenticated request. The server rejected a stale edit and the original task values were restored. Browser fixtures at 375 and 1100 pixels used the same storage implementation to verify adding tasks, completion, refresh, conflict feedback, retry, and tab navigation. The earlier itinerary and expense data were compared against the integration base.
 
 The first review found that browser Back could leave a task dialog open while its tab was hidden. A browser fixture reproduced the problem, then verified that closing the dialog on tab exit keeps the destination interactive and permits reopening the editor on return.
+
+## Direct return from Taichung to Taipei
+
+Owner is the main session using ivyjoycedegracia-pixel. Integration base is 4de5086569487e6db1e1dfb4c5b129826784df4d. Candidate is feature/direct-taichung-taipei-return. Next checkpoint is focused verification and fresh GPT-6.1 Sol high review.
+
+Remove the January 31 Chiayi campus visit and show a direct HSR return from Taichung to Taipei, then Ximending, in the existing 4 PM to 5 PM slot. Preserve the Taichung morning, lunch, two-night accommodation plan, other day cards, expenses and checklist. Verify the changed card and the public itinerary link. Reverting the PR restores the prior route text.
