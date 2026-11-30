@@ -87,3 +87,11 @@ The first review found that browser Back could leave a task dialog open while it
 Owner is the main session using ivyjoycedegracia-pixel. Integration base is 4de5086569487e6db1e1dfb4c5b129826784df4d. Candidate is feature/direct-taichung-taipei-return. Next checkpoint is focused verification and fresh GPT-6.1 Sol high review.
 
 Remove the January 31 Chiayi campus visit and show a direct HSR return from Taichung to Taipei, then Ximending, in the existing 4 PM to 5 PM slot. Preserve the Taichung morning, lunch, two-night accommodation plan, other day cards, expenses and checklist. Verify the changed card and the public itinerary link. Reverting the PR restores the prior route text.
+
+## Move the free day to January 31
+
+Owner is the main session using ivyjoycedegracia-pixel. Integration base is dbcbe45fd9b7d68101bad29196551fc4e64b79b7. Candidate is feature/move-taiwan-free-day. Next checkpoint is focused verification and fresh GPT-6.1 Sol high review.
+
+January 31 is free before the existing 4 PM to 5 PM train from Taichung to Taipei and onward to Ximending. Remove the timed sightseeing and lunch from that card. January 22 becomes a Taipei sightseeing day. Preserve the other ten day cards, dates, expense views and shared checklist. Verify the two updated dates and the public itinerary deep link. Reverting the PR restores the previous two day cards.
+
+Use the Old Taipei plan discussed earlier as the January 22 itinerary: Longshan Temple and Bopiliao in the morning, Dihua Street and Dadaocheng in the afternoon, and The Red House in Ximending late in the afternoon.
