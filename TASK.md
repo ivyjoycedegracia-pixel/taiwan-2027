@@ -165,3 +165,9 @@ Remove the timed 5:45 PM Easy Card item from Jan 21. Show "Reminder: buy Easy Ca
 Owner is the main session using ivyjoycedegracia-pixel. Integration base is 8b1d67f1d8a80bc7a186f79d0e722ab106dc29e6. Candidate is feature/leofoo-bus-5350. Next checkpoint is fresh GPT-6.1 Sol high review.
 
 On the Jan 23 8 AM "Leave the hotel" entry, replace the route note with "Ride the Blue Line to Zhongxiao Dunhua, then ride bus 5350." as the user specified. Preserve everything else. Reverting the PR restores the previous note.
+
+## Remove the Checklist tab
+
+Owner is the main session using ivyjoycedegracia-pixel. Integration base is 2872a5e79e1e599f4269687684b15a90c6b21182. Candidate is feature/remove-checklist-tab. Next checkpoint is browser verification and fresh GPT-6.1 Sol high review.
+
+The user asked to remove the Checklist tab. The dashboard shows only Expenses and Daily itinerary, in a two-column tab bar. Remove the checklist panel, its stylesheet and script, and the README link. An old #checklist link opens Expenses. Keep checklist/Code.gs and the Apps Script deployment with its stored tasks; disabling that deployment needs the owner's Google account and is outside this change. Preserve Expenses, the itinerary, shared edits and keyboard tab switching. Reverting the PR restores the tab.
