@@ -215,3 +215,9 @@ Add a step to the Jan 21 card right after the 2 PM Taiwan Immigration: claim the
 Owner is the main session using ivyjoycedegracia-pixel. Integration base is faef73c7cd2b84c16a8792368bd3b5daffd8432b. Candidate is fix/taichung-share-note. Next checkpoint is fresh GPT-6.1 Sol high review.
 
 The user changed Taichung lodging to 1 night in 2 quadruple rooms at Hotel Hesper for ₱9,897 in total, published for 7 pax Regular in issue #79 (₱1,414 per person, ₱9,897 / 7 rounded up). Sharee and Kevin still each pay one extra share. The row note is part of the workbook snapshot and cannot be changed through the edit trail, so change only that note from 2017.20 to 1414. Row IDs use the item and details only, so the published edit still applies. Reverting the PR restores the previous note.
+
+## Consolidate the Easy Card rows
+
+Owner is the main session using ivyjoycedegracia-pixel. Integration base is 4611979aff4a55519fd293bd3faec2e5f25b0b40. Candidate is fix/consolidate-easy-card. Next checkpoint is fresh GPT-6.1 Sol high review.
+
+The user asked for one Easy Card row: NT$100 for the card plus NT$1,000 load, bought at a convenience store. Issue #81 changed the Easycard row in 7 pax Regular and Senior to NT$1,100 and ₱2,126 per person (₱1.9322 per NT$1, rounded up). Edit records cannot remove workbook rows, so remove the "Easy Card additional Load" row from the Regular and Senior workbook snapshots and subtract its original ₱1,200 from each cached total, so the projected total drops by the row's current ₱1,980. The archived 5 pax table is unchanged. Earlier records that targeted the removed row (#8, #9, #69, #70) are withdrawn as superseded. Reverting the PR restores the row.
