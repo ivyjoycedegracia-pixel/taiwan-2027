@@ -177,3 +177,9 @@ The user asked to remove the Checklist tab. The dashboard shows only Expenses an
 Owner is the main session using ivyjoycedegracia-pixel. Integration base is 1a4def0e2cdc8dca0182c83e64662369d10ea9a4. Candidate is feature/private-north-coast-tour. Next checkpoint is fresh GPT-6.1 Sol high review.
 
 Show the Jan 25 card as the private Yangmingshan with North Coast tour from the user's flyer: 10 AM to 8 PM, maximum 8 travellers, pick-up and drop-off at Ximen Station Exit 6, entrance fees and meals not included. Stops in order: Qingtiangang Grassland, Tiaoshi Bus Stop, Yehliu Geopark (NT$120 entrance), lunch at Jiufen Old Street, Shifen Lantern (NT$200 to 250 per lantern) and Jiufen Old Street. Keep the Yehliu photo and every other card. The matching expense row was updated through the owner-authored edit trail in issue #62. Reverting the PR restores the previous card.
+
+## Private Nantou tour on January 26
+
+Owner is the main session using ivyjoycedegracia-pixel. Integration base is 5cfec2b1ea3e70da8a2023ec7eb1ed90c3a7a514. Candidate is feature/private-nantou-tour. Next checkpoint is fresh GPT-6.1 Sol high review.
+
+Show the Jan 26 Snow Mountain card as the private Nantou tour from the user's flyer: 6:30 AM to 6:30 PM, maximum 8 travellers, pick-up and drop-off at Ximen Station Exit 6, entrance fees and meals not included. Stops in order with stays: Old England (30 minutes), Qingjing Farm (1 hour, NT$270 adult or NT$130 kids and seniors), lunch, Hehuanshan (40 minutes) and Swiss Garden (40 minutes, NT$120). Keep the photo, the Mala Hotpot dinner and every other card. The matching expense row was updated through the owner-authored edit trail in issue #64. Reverting the PR restores the previous card.
