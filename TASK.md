@@ -251,3 +251,9 @@ The user chose to skip the GitHub hand-off. The editor gains a Direct save secti
 Owner is the main session using ivyjoycedegracia-pixel. Integration base is 7336954f4309a0e3251ddae4e63e6af111d80fe7. Candidate is fix/remove-beitou-row. Next checkpoint is fresh GPT-6.1 Sol high review.
 
 The user asked to remove the Beitou DIY row (originally Beitou+Yanmingshan) from Expenses. Edit records cannot remove workbook rows, so remove it from the Regular and Senior workbook snapshots, subtract its original ₱1,742 from each cached total (its current projected amount is ₱0, so projected totals are unchanged), and shift mergedCostRow from 12 to 11 so the shared Wulai fare still points at the cable car row. The archived 5 pax table is unchanged. Issue #85, which targeted the removed row, is withdrawn after merge. Reverting the PR restores the row.
+
+## Itinerary place links with photo previews
+
+Owner is the main session using ivyjoycedegracia-pixel. Integration base is 563da49b579d0c43a74b2c6006a964bd0a7e2b6c. Candidate is feature/itinerary-spot-previews. Next checkpoint is fresh GPT-6.1 Sol high review.
+
+The user asked for itinerary places to be links that show photos on hover. 36 places across the 12 day cards now link to a Google Maps search (the three existing official links for Sun Yat-sen Memorial Hall, Leofoo Village and Taipei Children's Amusement Park are kept). Hovering or focusing a place shows a card with a photo, name and credit; on touch screens the first tap shows the card with an Open map link and a second tap follows the link. Escape, tapping elsewhere and leaving the tab close it. Photos are openly licensed Wikimedia Commons images resized to 480 pixels in assets/spots (32 files) plus the existing Yehliu, Hehuanshan and Alishan photos, each credited in Photo credits. Old England has no openly licensed photo and shows a note; Capybara Knight uses an illustrative capybara photo labelled as such. Reverting the PR restores plain text.
