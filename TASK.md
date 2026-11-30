@@ -227,3 +227,9 @@ The user asked for one Easy Card row: NT$100 for the card plus NT$1,000 load, bo
 Owner is the main session using ivyjoycedegracia-pixel. Integration base is 542f0912a2668168c96122a6a81c5efbb51a13ea. Candidate is feature/rename-amount-columns. Next checkpoint is fresh GPT-6.1 Sol high review.
 
 Rename the Expenses column "Per person" to "Estimated amount" and "Actual payment" to "Actual amount", including the phone label, the sort menu (built from the headers), the admin form labels, the edit-trail field names and the admin guidance. Values, totals, summary wording and stored records are unchanged. Reverting the PR restores the old labels.
+
+## Edit expenses in place
+
+Owner is the main session using ivyjoycedegracia-pixel. Integration base is e5d6b1f31b6a7e810b3ad1d679a7ef10ef167000. Candidate is feature/edit-expenses-in-place. Next checkpoint is fresh GPT-6.1 Sol high review.
+
+The user chose owner-only editing on the Expenses page. Opening the dashboard with ?edit=1 turns on edit mode in that browser until Done editing; visitors without it see the read-only page. Edit mode shows an edit bar with Add entry and an Edit button on each row. Both open the existing admin editor in a dialog (admin page in embedded mode, preselected to the row's record and tab, or to Add entry with the current tab), so publishing, scopes, validation and the edit trail stay the same. Closing the dialog reloads shared changes, again after 15 seconds, and returns focus to the same row's Edit button. The admin page links to edit mode. The shared module now returns record IDs alongside table rows (script v7). Reverting the PR removes edit mode; records are unaffected.

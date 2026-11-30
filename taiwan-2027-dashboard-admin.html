@@ -96,13 +96,16 @@
     .error:empty, .status:empty { display: none; }
     .status { margin-top: 10px; }
     @media (max-width: 470px) { .pair { grid-template-columns: 1fr; } }
+    /* Opened inside the Expenses page: the page already names the entry and links back. */
+    body.embedded { padding: 14px; }
+    body.embedded header, body.embedded .intro, body.embedded .chooser { display: none; }
   </style>
 </head>
 <body>
   <main>
     <header>
       <h1>Taiwan 2027 Budget Admin</h1>
-      <a href="taiwan-2027-dashboard.html">View public dashboard</a>
+      <span><a href="taiwan-2027-dashboard.html?edit=1">Edit on the Expenses page</a> · <a href="taiwan-2027-dashboard.html">View public dashboard</a></span>
     </header>
     <p class="intro">Changes appear on the public dashboard after you submit them on GitHub as <strong>ivyjoycedegracia-pixel</strong>.</p>
 
@@ -176,7 +179,7 @@
     <p id="admin-status" class="status" role="status"></p>
   </main>
 
-  <script src="taiwan-2027-dashboard-entries.js?v=6"></script>
+  <script src="taiwan-2027-dashboard-entries.js?v=7"></script>
   <script>
     const form = document.querySelector('#entry-form');
     const editEntry = document.querySelector('#edit-entry');
@@ -216,6 +219,9 @@
     let editing = null;
     let scopes = [];
     let initialFields = [];
+    // The Expenses page opens this editor in a dialog for one row (entry + group) or for a new entry.
+    const launch = new URLSearchParams(location.search);
+    if (launch.get('embed') === '1') document.body.classList.add('embedded');
 
     function trailElement(tag, text = '', className = '') {
       const element = document.createElement(tag);
@@ -496,10 +502,31 @@
         }
         editEntry.disabled = false;
         renderTrail();
+        openLaunchTarget();
       } catch {
         status.textContent = 'Existing entries are temporarily unavailable. Reload this page to edit them.';
         trailMessage.textContent = 'The edit trail is temporarily unavailable.';
       }
+    }
+
+    function openLaunchTarget() {
+      const id = launch.get('entry');
+      const group = launch.get('group');
+      if (!id) {
+        if (launch.get('add') === '1' && editableGroups.has(group)) {
+          for (const check of checks) check.checked = check.value === group;
+        }
+        return;
+      }
+      const entry = [...entries.values()].find(rows => rows.some(row => row.id === id && row.group === group));
+      if (!entry) {
+        status.textContent = 'This row cannot be edited here. Choose it from the admin page instead.';
+        return;
+      }
+      setEditor(entry);
+      for (const input of scopeOptions.querySelectorAll('input')) input.checked = input.value === group;
+      updateScope();
+      item.focus();
     }
 
     if (typeof budgetEntries === 'undefined') {
